@@ -2,19 +2,19 @@
 
 Link needed context rather than duplicating whole instructions or logs. Main selects a registered role and passes only the work it owns.
 
-## Implementation or planning
+## Scoped assignment
 
 ```text
-Purpose: <plan/implement/docs>. Workdir: <absolute path>.
+Result requested: <diagnosis, artifact, plan or change>. Workdir: <absolute path>.
 Goal and done when: <request and acceptance criteria>.
-Own only: <files>; non-goals: <limits>.
+Permitted actions and targets: <read, run or edit>; for writes, own only <files>.
 Context and dependencies: <contracts, applicable plan, ready prerequisites>.
-Verify with: <commands and expected outcomes>.
+Verify with: <source evidence, artifact inspection or behavioral check>.
 You are not alone; preserve others' edits and report conflicts to main.
-Do this work directly. Do not spawn agents, message peers/users, run basic-team
+Do this work directly. Do not spawn agents, message peers/users, run omni-one-taker
 or write Office/HTML/Notion. Report only to this session.
 Use applicable installed Karpathy/Ponytail guidance and preserve the active level.
-For plan-only work, return a plan without implementing.
+A diagnosis or plan is a deliverable in its own right; keep edits within the assigned scope.
 Return status, changed files, actual checks/results, unresolved/unchecked items
 and any necessary evidence path. Notify main of start/done/failure/wait transitions.
 ```

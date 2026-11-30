@@ -12,7 +12,7 @@ TaskBoard의 Task 한 장을 업무 기준으로 삼는다. 메인 세션이 Not
 ## 시작과 재개
 
 1. [TaskBoard](https://app.notion.com/p/33b8a6cfb7d48026833cc7effb3b6111?v=33b8a6cfb7d481328940000c2f0e3a80&source=copy_link)를 Notion MCP로 읽고 연결된 사용자를 확인한다. Git 워크트리에서는 작업 디렉터리에서 이 스킬의 [task_state.py](scripts/task_state.py)를 절대 경로로 실행한다. `python3 <스크립트> show`로 기억된 Task URL을 확인한다.
-2. 사용자가 지정한 Task, 기존 basic-team 보고의 Task URL, 워크트리에 기억된 URL 또는 Scrum TODO의 실제 링크로 기존 Task를 확인한다. 제목만 같은 항목을 임의로 선택하지 않는다. 같은 업무면 재사용하고, 착수하는 TODO는 `IN PROGRESS`로 바꾼다. 사용자가 완료된 업무를 다시 열었으면 Task를 `IN PROGRESS`로 바꾸고 해당 Scrum TODO도 미완료로 되돌린다. 완료 동기화 도중 끊겼다면 아래 완료 절차의 빠진 변경만 복구한다.
+2. 사용자가 지정한 Task, 기존 omni-one-taker 보고의 Task URL, 워크트리에 기억된 URL 또는 Scrum TODO의 실제 링크로 기존 Task를 확인한다. 제목만 같은 항목을 임의로 선택하지 않는다. 같은 업무면 재사용하고, 착수하는 TODO는 `IN PROGRESS`로 바꾼다. 사용자가 완료된 업무를 다시 열었으면 Task를 `IN PROGRESS`로 바꾸고 해당 Scrum TODO도 미완료로 되돌린다. 완료 동기화 도중 끊겼다면 아래 완료 절차의 빠진 변경만 복구한다.
 3. 신규 업무라면 TaskBoard의 데이터 소스(기존 ID `33b8a6cf-b7d4-8106-bca5-000bef4c35a9`)에 하나 만든다. 실제 스키마에 맞춰 `업무명`, `Status = IN PROGRESS`, `작성자`와 `담당자`는 연결된 사용자, `작업유형`은 요청 유형, `프로젝트`는 저장소와 일치하는 기존 옵션을 사용한다. 본문에 목표와 완료 기준을 짧게 적는다. Task를 확인하거나 생성한 직후 `python3 <스크립트> remember <Task-URL>`로 기억한다. 다른 Task를 이미 기억 중이면 덮어쓰지 않고 두 URL을 구분해 전달한다. Git 밖이거나 로컬 기록이 실패하면 Task URL을 사용자에게 전달하고 Scrum 또는 팀 보고의 링크로 재개한다.
 4. Task를 만들거나 기존 업무를 이어서 수행할 때는 **이번 요청 시점의 업무일**을 확인한다. 사용자 현지 시간대(기본 한국 시간, `TZ=Asia/Seoul date +%F`)를 사용한다. 같은 대화에서도 날짜는 바뀔 수 있다. 이번 Task를 그 날짜의 내 Daily에서 확인한 기록이 없으면 본작업 전에 아래 절차를 수행한다. Task URL과 기존 추적 동의는 그대로 사용한다. 상태 조회나 이전 업무일의 마감·복구만 요청한 경우에는 해당 날짜의 기존 기록을 처리한다.
 

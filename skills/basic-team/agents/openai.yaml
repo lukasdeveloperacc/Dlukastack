@@ -1,4 +1,0 @@
-interface:
-  display_name: "Basic Team"
-  short_description: "Delegate focused work from the current session"
-  default_prompt: "Use $basic-team in this session to call only the native roles this task needs, verify scoped results, and stop when the acceptance criteria hold."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Omni One-Taker"
+  short_description: "조사부터 필요한 수정과 검증까지, 한 세션에서 끝냅니다."
+  default_prompt: "Use $omni-one-taker in this session to identify the requested outcome, choose direct or delegated work, and verify the result."

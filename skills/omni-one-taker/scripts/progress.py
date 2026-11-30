@@ -3,7 +3,7 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-"""Create, update and read a basic-team progress page (one standalone HTML file)."""
+"""Create, update and read a omni-one-taker progress page (one standalone HTML file)."""
 import argparse
 import json
 import os
@@ -18,7 +18,7 @@ DATA = re.compile(r'(<script type="application/json" id="data">)(.*?)(</script>)
 LANES = ("plan", "build", "review", "fix", "finish")
 STATUSES = ("대기중", "진행중", "완료", "중단")
 CLOSED = ("완료", "중단")
-STAGES = ("계획", "구현", "리뷰", "수정", "마무리", "완료", "중단")
+STAGES = ("진행중", "완료", "중단", "계획", "구현", "리뷰", "수정", "마무리")
 REVIEWERS = ("Karpathy Agent", "Ponytail Agent", "Impeccable Agent", "E2E Agent")
 TEXT = ("title", "stage", "summary", "todo", "blockers")
 TODO_KEYS = ("id", "text", "phase", "done", "detail")
@@ -32,7 +32,7 @@ def read(path):
     html = path.read_text(encoding="utf-8")
     match = DATA.search(html)
     if not match:
-        fail(f"{path} is not a basic-team progress page")
+        fail(f"{path} is not a omni-one-taker progress page")
     return html, match, json.loads(match.group(2))
 
 
@@ -82,7 +82,7 @@ def apply(data, patch):
             fail(f"task {task['id']}: status must be one of {', '.join(STATUSES)}")
         if "after" in task and (not isinstance(task["after"], list) or not all(isinstance(a, str) for a in task["after"])):
             fail(f"task {task['id']}: after must be a list of task ids")
-        for field in ("title", "owner", "note", "model", "effort"):
+        for field in ("title", "owner", "note", "model", "effort", "current", "blocker", "evidence", "next"):
             if field in task and not isinstance(task[field], str):
                 fail(f"task {task['id']}: {field} must be a string")
         if not isinstance(task.get("todos", []), list):
@@ -180,7 +180,7 @@ def main():
                 fail(f"{path} already exists; use update")
             path.parent.mkdir(parents=True, exist_ok=True)
             html = TEMPLATE.read_text(encoding="utf-8")
-            data = apply({"path": str(path)}, {"title": args.title or path.stem, "stage": "계획", "summary": "", "todo": "없음", "blockers": "없음"})
+            data = apply({"path": str(path)}, {"title": args.title or path.stem, "stage": "진행중", "summary": "", "todo": "없음", "blockers": "없음"})
             write(path, html, DATA.search(html), data)
         else:
             data = read(path)[2]

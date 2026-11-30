@@ -1,0 +1,45 @@
+---
+name: omni-one-taker
+description: Coordinate a scoped investigation, operation, change or review in the current session when the user asks omni-one-taker to own the outcome or wants work split among its native specialists. Excludes requests about the skill itself.
+---
+
+# Omni One-Taker
+
+The user's current session owns the request, decisions, integration and completion. Main can do the work itself. Use [reporting.md](references/reporting.md) for the run's Office or HTML record. Reuse an active native Goal; create one only on explicit request. If requested Goal support is unavailable, disclose the continuation limit.
+
+## Choose the next result
+
+Identify what the user wants back, what actions they authorized and what observation would show success. Pick the next action from the evidence so far:
+
+- **Investigate or advise.** Use relevant sources or an applicable domain skill. Return the conclusion, supporting evidence and any unresolved uncertainty. A request to explain an error ends with the diagnosis. A request for a plan ends with the plan.
+- **Run an existing operation.** Identify the target and intended output, run the authorized operation and inspect its result. Check the actual external state before repeating an action with uncertain effects.
+- **Make a change.** Check its affected callers and behavior. Main can handle a bounded change directly when it can verify the outcome. Share contracts and file ownership before assigning independent pieces. Verify the integrated result.
+- **Review.** For a review request, return evidenced findings against the requested scope. Changes to authorization boundaries, data migrations, and contracts shared across callers require independent review, regardless of patch size. Also use independent review when the user or project requires it, or when impact or uncertainty calls for independent judgment. For other low-risk, localized fixes, main can finish with a decisive regression check.
+
+A task may end after any of these outcomes. When a check fails or reveals a wider dependency, revisit the affected work and its review needs within the authorized scope. Keep a plan proportional to unresolved choices; call the planner when resolving them needs its own assignment.
+
+## Delegate a bounded result
+
+Use an appropriate domain skill in main or assign a registered specialist when independent work or judgment will help. Give the owner the relevant context, permitted actions, expected result and how to check it. Start independent work together once interfaces and one writer per file are clear. For delegation read [team-contract.md](references/team-contract.md) and [briefs.md](references/briefs.md).
+
+| Work | Claude Code agent | Codex agent |
+| --- | --- | --- |
+| Planning | `dlukastack:basic-planner` | `basic_planner` |
+| UI | `dlukastack:basic-frontend` | `basic_frontend` |
+| API/data | `dlukastack:basic-backend` | `basic_backend` |
+| Documentation | `dlukastack:basic-docs` | `basic_docs` |
+| Review | `dlukastack:basic-reviewer` | `basic_reviewer` |
+
+Check actual native role availability. `agents/openai.yaml` is skill UI metadata, not a native role. Missing roles require the plugin's documented install/reload and a fresh session; never claim a general-purpose spawn loaded the registered role. Model/effort follow user and host settings rather than a mandatory routing table. Subagents inherit parent permissions/MCP; a read-only instruction is not separate sandbox isolation.
+
+## Check evidence and finish
+
+Match the check to the claim: corroborate an investigation, open an artifact, exercise a changed behavior, or inspect a review's evidence. Preserve gaps and failures. Use relevant UI states, fixtures or connected-flow checks where the outcome depends on them.
+
+**When independent review applies:** freeze the owned diff, comparison base and revision/hash, including new files; no edits to that content during review. In shared worktrees isolate owned hunks and preserve others' staging/edits. Findings are **required** only for evidenced in-scope defects, regressions, security/data-loss risks or unmet explicit criteria. Taste, adjacent cleanup and speculative features are **advisory**, never automatic fixes. Missing required evidence is BLOCKED, not PASS.
+
+Return required findings to the current file owner. Rerun affected checks and have the reviewer verify the new delta and connected risks. Name applicable previous evidence instead of rerunning every persona; old PASS alone does not approve changed content. Recompute the owned diff before completion. Do not reopen accepted decisions without changed premises or a regression. After three nonconverging rounds, stop adding fixes and report open findings and alternatives for a user decision.
+
+Main closes the request when its acceptance criteria and required checks hold. Report the result, evidence, unresolved items, relevant changes and the reporting link. Distinguish product completion from reporting synchronization. Close only this run's settled agents.
+
+Write to Notion only when the user requests Task tracking. For that workflow read [notion-tracking.md](references/notion-tracking.md). Commits, pushes, deployments and shared configuration changes require authority for those actions.

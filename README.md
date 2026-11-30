@@ -92,9 +92,9 @@ Claude: /dlukastack:obsidian-work /절대경로/업무-vault에 이번 세션 �
 
 Notion MCP 연결이 필요합니다. 같은 Git 워크트리에서 새 세션을 열면 SessionStart 훅이 진행 중인 Task 링크를 에이전트에 전달합니다. [thegame-work-task 스킬](skills/thegame-work-task/SKILL.md)
 
-# Basic work and native agents
+# Omni One-Taker
 
-사용자가 지시하는 현재 Claude Code/Codex 세션이 메인입니다. `$basic-team`은 필요한 역할을 직접 호출하고 결과·검증을 통합하는 유일한 basic 계열 스킬입니다. 각 subagent는 맡은 일을 직접 수행하고 메인으로 반환합니다.
+사용자가 지시하는 현재 Claude Code/Codex 세션이 메인입니다. `$omni-one-taker`은 요청한 결과와 확인 방법을 정한 뒤 직접 조사·실행·수정하거나, 독립적으로 맡길 수 있는 일에 역할을 호출합니다. 각 subagent는 맡은 일을 직접 수행하고 메인으로 반환합니다.
 
 | 역할 | Claude Code | Codex |
 | --- | --- | --- |
@@ -107,14 +107,16 @@ Notion MCP 연결이 필요합니다. 같은 Git 워크트리에서 새 세션�
 ```text
 Codex: basic_backend에게 이 API 오류 수정과 관련 테스트를 맡겨줘
 Claude: dlukastack:basic-frontend subagent로 로그인 오류 상태를 수정해줘
-복합 작업: basic-team으로 가져오기 API와 UI를 함께 수정해줘
-선택 추적: basic-team으로 작업하고 TheGame Notion Task에도 진행 상황을 남겨줘
+조사: $omni-one-taker로 로그인 오류의 원인과 근거를 찾아줘
+실행: $omni-one-taker로 기존 명령을 실행해 이번 주 CSV를 만들고 확인해줘
+복합 작업: $omni-one-taker로 가져오기 API와 UI를 함께 수정해줘
+선택 추적: $omni-one-taker로 작업하고 TheGame Notion Task에도 진행 상황을 남겨줘
 ```
 
 역할 원본은 `agents/basic-*.md`에서 수정합니다. Claude는 플러그인의 agents를 로드합니다. Codex는 설치 스크립트가 같은 원본을 `${CODEX_HOME:-$HOME/.codex}/agents/basic_*.toml`에 생성합니다. 생성물은 직접 수정하지 않습니다. `install/reload/remove`는 관리 파일만 처리하며 동명의 사용자 파일과 수정본을 보존합니다. Codex 마켓플레이스 설치만으로 native 역할 배포가 완료되지는 않으므로 위 설치 스크립트를 사용합니다. 갱신 후 새 세션에서 실제 역할 등록을 확인합니다. `skills/*/agents/openai.yaml`은 스킬 UI 설정입니다.
 
 모델·effort는 사용자/호스트 설정을 따릅니다. 각 도구의 native `/goal`에 최종 완료 조건을 설정할 수 있으며 이미 활성인 목표를 재사용합니다. 스킬 호출만으로 새 Goal을 만들거나, 계획 요청을 구현으로 전환하지 않습니다. Agent Teams 활성화나 중첩 작업자 계층은 필요하지 않습니다.
 
-비단순 구현은 기본 독립 reviewer 1명이 검토합니다. 필요한 UI·연결 흐름 검증을 추가하되, 필수 결함만 수정하고 취향·인접 정리는 권고로 남깁니다. 수정 후 변경분과 영향받은 검사를 확인합니다. 기존 개별 역할 스킬 5개는 위 native 역할 호출로, `thegame-basic-team`은 `basic-team`의 선택 Notion 추적으로 대체됩니다. 옛 명령은 더 이상 제공하지 않으며 진행 중인 기존 run은 강제 이관하지 않습니다.
+권한 경계·데이터 이전·여러 호출자가 공유하는 계약을 바꾸면 한 줄 수정이라도 독립 reviewer가 검토합니다. 사용자나 프로젝트가 요구하거나 영향·불확실성 때문에 독립 판단이 필요한 변경도 리뷰합니다. 그 밖에 영향이 한정된 저위험 수정은 메인이 재현 경로와 경계값을 확인하고 마칠 수 있습니다. 필요한 UI·연결 흐름 검증을 추가하되, 필수 결함만 수정하고 취향·인접 정리는 권고로 남깁니다. 수정 후 변경분과 영향받은 검사를 확인합니다. 기존 개별 역할 스킬 5개는 위 native 역할 호출로, `thegame-basic-team`은 `omni-one-taker`의 선택 Notion 추적으로 대체됩니다. 옛 명령은 더 이상 제공하지 않으며 진행 중인 기존 run은 강제 이관하지 않습니다.
 
-진행 보고는 현재 세션만 기록합니다. Office가 준비되면 기존 run을 사용하고, 명시적으로 없거나 꺼져 있으면 HTML을 선택합니다. 설정 불명/연결 장애는 성공이나 부재로 간주하지 않으며 독립 작업을 계속하면서 미동기화를 표시합니다. 재개 시 같은 run과 보고 방식을 유지합니다. Notion은 요청한 경우에만 한 Task에 체크리스트를 동기화합니다.
+진행판에는 실제 업무별로 지금 하는 일, 막힌 이유, 확인 근거와 다음 행동을 기록합니다. 진행 보고는 현재 세션만 기록합니다. Office가 준비되면 기존 run을 사용하고, 명시적으로 없거나 꺼져 있으면 HTML을 선택합니다. 설정 불명/연결 장애는 성공이나 부재로 간주하지 않으며 독립 작업을 계속하면서 미동기화를 표시합니다. 재개 시 같은 run과 보고 방식을 유지합니다. Notion은 요청한 경우에만 한 Task에 체크리스트를 동기화합니다.

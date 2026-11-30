@@ -84,6 +84,8 @@ class ProgressTests(unittest.TestCase):
                       {"tasks": [{"id": "A", "lane": "구현"}]}, {"verdicts": {}}, {"reviews": [{"reviewer": "K"}]},
                       {"stage": "done"}, {"stage": "수정(1라운드)"}, {"stage": "완료", "tasks": [{"id": "A"}]},
                       {"reviews": [{"round": 1, "reviewer": "Karpathy"}]}, {"tasks": None},
+                      {"tasks": [{"id": "A", "current": {}}]}, {"tasks": [{"id": "A", "blocker": None}]},
+                      {"tasks": [{"id": "A", "evidence": []}]}, {"tasks": [{"id": "A", "next": False}]},
                       {"tasks": [{"id": "A", "todos": {}}]}, {"tasks": [{"id": "A", "todos": [{"text": "no id"}]}]},
                       {"tasks": [{"id": "A", "todos": [{"id": "A-1", "done": "yes"}]}]},
                       {"tasks": [{"id": "A", "todos": [{"id": "A-1", "status": "완료"}]}]}):
@@ -99,9 +101,38 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(self.data()["summary"], "</script><b>x</b>")
         self.assertEqual(self.page.read_text().count("</script>"), 2)
 
-    def test_reference_example_patches_apply_in_order(self):
+    def test_standalone_investigation_starts_and_finishes_directly(self):
         example = (SCRIPT.parents[1] / "references" / "progress-example.md").read_text()
-        patches = re.findall(r"```json\n(.*?)```", example, re.S)
+        investigation, _ = example.split("\n## Legacy compatibility fixture\n", 1)
+        start, finish = re.findall(r"```json\n(.*?)```", investigation, re.S)
+        self.assertEqual(self.cli("init", str(self.page)).returncode, 0)
+        self.assertEqual(self.data()["stage"], "진행중")
+
+        result = self.cli("update", str(self.page), "--input", "-", stdin=start)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["tasks"]["진행중"], ["AUTH"])
+        result = self.update({"tasks": [{"id": "AUTH", "blocker": "로그 접근 대기"}]})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        task, = self.data()["tasks"]
+        self.assertEqual(task["blocker"], "로그 접근 대기")
+        self.assertEqual(task["current"], "실패 요청과 인증 로그 대조")
+        self.assertEqual(task["next"], "만료 토큰의 오류 코드 확인")
+        result = self.update({"tasks": [{"id": "AUTH", "blocker": ""}]})
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        result = self.cli("update", str(self.page), "--input", "-", stdin=finish)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = self.data()
+        self.assertEqual(data["stage"], "완료")
+        task, = data["tasks"]
+        self.assertEqual((task["id"], task["status"], task["owner"]), ("AUTH", "완료", "leader"))
+        self.assertEqual(task["evidence"], "실패 로그와 인증 코드의 토큰 만료 분기가 일치")
+        self.assertEqual((task["blocker"], task["next"]), ("", ""))
+
+    def test_legacy_reference_patches_apply_in_order(self):
+        example = (SCRIPT.parents[1] / "references" / "progress-example.md").read_text()
+        _, legacy = example.split("\n## Legacy compatibility fixture\n", 1)
+        patches = re.findall(r"```json\n(.*?)```", legacy, re.S)
         self.assertEqual(len(patches), 6)
         self.cli("init", str(self.page))
         for patch in patches:
@@ -304,16 +335,18 @@ class ProgressTests(unittest.TestCase):
 
     def test_update_gives_an_older_page_the_current_template(self):
         self.cli("init", str(self.page))
-        self.update({"summary": "이전 요약", "tasks": [{"id": "A"}]})
+        self.update({"stage": "계획", "summary": "이전 요약", "tasks": [{"id": "A", "lane": "plan", "note": "이전 메모"}]})
         box = '<div class="box"><b>사용자 할 일</b><span id="todo"></span></div>'
         html = self.page.read_text(encoding="utf-8")
         self.assertIn(box, html)
         self.page.write_text(html.replace(box, ""), encoding="utf-8")  # a page made before the box existed
-        result = self.update({"blockers": "없음"})
+        result = self.update({"blockers": "없음", "tasks": [{"id": "A", "evidence": "확인"}]})
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('id="todo"', self.page.read_text(encoding="utf-8"))
         data = self.data()
-        self.assertEqual((data["summary"], [t["id"] for t in data["tasks"]]), ("이전 요약", ["A"]))
+        self.assertEqual((data["stage"], data["summary"]), ("계획", "이전 요약"))
+        task, = data["tasks"]
+        self.assertEqual((task["id"], task["lane"], task["note"], task["evidence"]), ("A", "plan", "이전 메모", "확인"))
 
     def test_reviewer_names_are_checked_on_new_rows_only(self):
         self.cli("init", str(self.page))

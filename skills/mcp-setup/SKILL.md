@@ -37,7 +37,7 @@ mcp.sh <claude|codex> disable [server...]   # 이름 없이 쓰면 카탈로그 
 | observability | GCP Cloud Logging, Monitoring, Trace 조회 |
 | notion | Notion 공식 MCP (`mcp.notion.com`), 자체 OAuth라서 어떤 Notion 계정이든 붙을 수 있다 |
 | figma | Figma 데스크톱 앱의 로컬 Dev Mode MCP (`127.0.0.1:3845`). 선택한 프레임의 디자인 컨텍스트·코드 변환·스크린샷 조회 |
-| office | TaskReporter 사무실 (basic-team 진행 보고·결재). 켜면 Docker 컨테이너가 뜬다 |
+| office | TaskReporter 사무실 (omni-one-taker 진행 보고·결재). 켜면 Docker 컨테이너가 뜬다 |
 | glitchtip | GlitchTip 이슈와 이벤트 조회 (`glitchtip-issue` 스킬이 사용) |
 | radar | Kubernetes 리소스 읽기 전용 조회 (Secret 제외) |
 | rhwp | 로컬 HWP·HWPX의 본문·표·문서 구조 추출 및 페이지 렌더링 |

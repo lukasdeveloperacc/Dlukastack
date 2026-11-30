@@ -1,8 +1,47 @@
 # Main-owned progress example
 
-Main alone sends these patches, in order, to the selected Office run or existing HTML page. IDs are stable; after means dependency. Native role models below are omitted deliberately: in a real Office run publish actual observed actor values once, or leave them unverified and answer returned checks. With advertised kind support mark APPROVAL aggregate; omit kind in this portable HTML example.
+## Standalone investigation
 
-Generic reviewer verdicts live in normal review task notes. They are not the external persona reviews enum. Each required defect must be verified before closing APPROVAL; completed review attempts may carry CHANGES_REQUIRED. Main retains revision/owned patch evidence outside the tracker.
+This HTML run has one task. Main records what to check and then closes the run with the result and evidence it verified.
+
+```json
+{
+ "tasks": [
+  {
+   "id": "AUTH",
+   "title": "로그인 오류 원인 확인",
+   "owner": "leader",
+   "status": "진행중",
+   "current": "실패 요청과 인증 로그 대조",
+   "next": "만료 토큰의 오류 코드 확인"
+  }
+ ]
+}
+```
+
+```json
+{
+ "stage": "완료",
+ "summary": "만료된 토큰이 로그인 오류를 유발하는 경로를 확인했습니다",
+ "tasks": [
+  {
+   "id": "AUTH",
+   "status": "완료",
+   "current": "원인 확인",
+   "evidence": "실패 로그와 인증 코드의 토큰 만료 분기가 일치",
+   "next": ""
+  }
+ ]
+}
+```
+
+Use the same task ID and explicit completion in Office. The initial stage can be `구현 로그인 오류 원인 조사` and the task lane `build`. Put the current action and next action in `note` or supported TODOs. At completion use a factual note such as `실패 로그와 인증 코드의 토큰 만료 분기가 일치`. Publish observed actor settings where available.
+
+## Legacy compatibility fixture
+
+These older patches still update the same HTML page in order. They also illustrate a real independent review that found a required defect, a follow-up fix, and a separate closeout. For Office, publish observed actor settings and mark APPROVAL aggregate if the schema supports it.
+
+Generic reviewer verdicts live in normal review task notes. Each required defect must be verified before closing APPROVAL. Completed review attempts may carry CHANGES_REQUIRED. Main retains the reviewed revision and patch evidence outside the tracker.
 
 ```json
 {
