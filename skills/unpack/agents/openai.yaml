@@ -1,0 +1,3 @@
+interface:
+  display_name: "Unpack"
+  short_description: "코드와 논문을 인터랙티브 HTML로 탐색하거나 세로 쇼츠로 시청합니다"
