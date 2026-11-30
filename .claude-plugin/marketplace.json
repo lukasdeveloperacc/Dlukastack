@@ -1,12 +1,12 @@
 {
-  "name": "lukas-plugin",
+  "name": "dlukastack",
   "owner": {
     "name": "lukas"
   },
   "allowCrossMarketplaceDependenciesOn": ["ponytail", "claude-community", "slack", "impeccable", "omc", "obsidian-skills"],
   "plugins": [
     {
-      "name": "lukas-plugin",
+      "name": "dlukastack",
       "source": "./",
       "description": "Personal local plugin",
       "version": "0.2.0"

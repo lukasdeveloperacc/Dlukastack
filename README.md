@@ -1,4 +1,4 @@
-# Custom Plugin
+# Dlukastack
 
 - 개인 특화 Harness 관리용 Plugin 원격 개발 저장소 입니다.
 - 자세한 정보는 @AGENTS.md 를 읽어주세요
@@ -8,7 +8,7 @@
 # Setup
 
 ```
-PLUGIN_NAME="lukas-plugin"
+PLUGIN_NAME="dlukastack"
 mkdir -p plugins
 ln -sfn .. "plugins/${PLUGIN_NAME}"
 ```
@@ -24,6 +24,8 @@ ln -sfn .. "plugins/${PLUGIN_NAME}"
 ./scripts/plugin.sh claude remove
 ./scripts/plugin.sh claude reload
 ```
+
+기존 `lukas-plugin@lukas-plugin` 설치본은 별도 ID로 등록되어 있습니다. 이름 변경 후에는 사용할 호스트에서 `install`로 `dlukastack@dlukastack`을 등록합니다.
 
 - `install` : 이 원격저장소의 plugin 설치
   - macOS + Homebrew 환경에서 Node.js와 Obsidian 앱을 먼저 설치·갱신. 실행 중인 Obsidian은 정상 종료를 요청하고 갱신 후 다시 실행하며, 정상 종료가 되지 않으면 앱 교체를 중단
@@ -77,7 +79,7 @@ Claude Code와 Codex의 네이티브 서브에이전트를 사용합니다. 여�
 
 ```text
 Codex: $obsidian-work /절대경로/업무-vault에서 오늘 업무 시작해줘
-Claude: /lukas-plugin:obsidian-work /절대경로/업무-vault에 이번 세션 결정사항과 후속 작업 기록해줘
+Claude: /dlukastack:obsidian-work /절대경로/업무-vault에 이번 세션 결정사항과 후속 작업 기록해줘
 ```
 
 이후 같은 vault에서 `이 자료를 ingest해줘`, `기록을 근거로 답해줘`, `링크 lint해줘`처럼 요청할 수 있습니다. 스킬은 vault의 기존 규칙과 폴더 구조를 따릅니다. 배포 소스를 갱신한 뒤에는 위 `reload` 명령으로 설치본을 갱신하고 새 세션을 시작합니다.
@@ -96,15 +98,15 @@ Notion MCP 연결이 필요합니다. 같은 Git 워크트리에서 새 세션�
 
 | 역할 | Claude Code | Codex |
 | --- | --- | --- |
-| 계획(필요할 때만) | `lukas-plugin:basic-planner` | `basic_planner` |
-| 프런트엔드 | `lukas-plugin:basic-frontend` | `basic_frontend` |
-| 백엔드 | `lukas-plugin:basic-backend` | `basic_backend` |
-| 문서 | `lukas-plugin:basic-docs` | `basic_docs` |
-| 독립 리뷰 | `lukas-plugin:basic-reviewer` | `basic_reviewer` |
+| 계획(필요할 때만) | `dlukastack:basic-planner` | `basic_planner` |
+| 프런트엔드 | `dlukastack:basic-frontend` | `basic_frontend` |
+| 백엔드 | `dlukastack:basic-backend` | `basic_backend` |
+| 문서 | `dlukastack:basic-docs` | `basic_docs` |
+| 독립 리뷰 | `dlukastack:basic-reviewer` | `basic_reviewer` |
 
 ```text
 Codex: basic_backend에게 이 API 오류 수정과 관련 테스트를 맡겨줘
-Claude: lukas-plugin:basic-frontend subagent로 로그인 오류 상태를 수정해줘
+Claude: dlukastack:basic-frontend subagent로 로그인 오류 상태를 수정해줘
 복합 작업: basic-team으로 가져오기 API와 UI를 함께 수정해줘
 선택 추적: basic-team으로 작업하고 TheGame Notion Task에도 진행 상황을 남겨줘
 ```

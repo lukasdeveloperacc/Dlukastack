@@ -1,11 +1,11 @@
 ---
 name: mcp-setup
-description: lukas-plugin이 제공하는 MCP 서버(chrome-devtools, context7, gcloud, observability, notion, figma, office, glitchtip, radar, rhwp, aws-api, aws-docs, aws-eks, terraform, codegraph)를 목록으로 보여주고 켜고 끈다. 이 서버들은 기본으로 꺼져 있어서 /mcp에 보이지 않는다. 사용자가 "MCP 켜줘", "gcloud MCP 쓰고 싶어", "notion 연결해줘", "figma MCP 켜줘", "어떤 MCP 있어?", "glitchtip MCP 꺼줘", "radar MCP 켜줘", "한글 문서 MCP 켜줘", "aws mcp 활성화", "codegraph MCP 켜줘", "office MCP 켜줘", "context7 켜줘", "chrome devtools MCP 켜줘" 라고 하거나, 위 서버의 도구가 필요한데 세션에 없을 때 반드시 이 스킬을 사용한다.
+description: dlukastack이 제공하는 MCP 서버(chrome-devtools, context7, gcloud, observability, notion, figma, office, glitchtip, radar, rhwp, aws-api, aws-docs, aws-eks, terraform, codegraph)를 목록으로 보여주고 켜고 끈다. 이 서버들은 기본으로 꺼져 있어서 /mcp에 보이지 않는다. 사용자가 "MCP 켜줘", "gcloud MCP 쓰고 싶어", "notion 연결해줘", "figma MCP 켜줘", "어떤 MCP 있어?", "glitchtip MCP 꺼줘", "radar MCP 켜줘", "한글 문서 MCP 켜줘", "aws mcp 활성화", "codegraph MCP 켜줘", "office MCP 켜줘", "context7 켜줘", "chrome devtools MCP 켜줘" 라고 하거나, 위 서버의 도구가 필요한데 세션에 없을 때 반드시 이 스킬을 사용한다.
 ---
 
 # MCP 켜고 끄기
 
-lukas-plugin의 MCP 서버는 기본으로 꺼져 있다. Claude Code는 플러그인 MCP를 전역으로 꺼둘 수 없어서, 서버 정의를 자동으로 로드되지 않는 카탈로그(`mcp/servers.json`)에 두고 필요한 것만 사용자 설정(user scope)에 추가한다. 그래서 `/mcp` 목록에 없는 것이 정상이고, 켜고 끄는 일은 전부 이 스킬의 `scripts/mcp.sh`가 한다.
+dlukastack의 MCP 서버는 기본으로 꺼져 있다. Claude Code는 플러그인 MCP를 전역으로 꺼둘 수 없어서, 서버 정의를 자동으로 로드되지 않는 카탈로그(`mcp/servers.json`)에 두고 필요한 것만 사용자 설정(user scope)에 추가한다. 그래서 `/mcp` 목록에 없는 것이 정상이고, 켜고 끄는 일은 전부 이 스킬의 `scripts/mcp.sh`가 한다.
 
 ## 스크립트 위치
 

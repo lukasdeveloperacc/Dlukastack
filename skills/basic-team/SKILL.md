@@ -15,11 +15,11 @@ The user's current session is main. Keep the goal and completion decision here; 
 
 | Work | Claude Code agent | Codex agent |
 | --- | --- | --- |
-| Planning | `lukas-plugin:basic-planner` | `basic_planner` |
-| UI | `lukas-plugin:basic-frontend` | `basic_frontend` |
-| API/data | `lukas-plugin:basic-backend` | `basic_backend` |
-| Documentation | `lukas-plugin:basic-docs` | `basic_docs` |
-| Review | `lukas-plugin:basic-reviewer` | `basic_reviewer` |
+| Planning | `dlukastack:basic-planner` | `basic_planner` |
+| UI | `dlukastack:basic-frontend` | `basic_frontend` |
+| API/data | `dlukastack:basic-backend` | `basic_backend` |
+| Documentation | `dlukastack:basic-docs` | `basic_docs` |
+| Review | `dlukastack:basic-reviewer` | `basic_reviewer` |
 
 Check actual native role availability. `agents/openai.yaml` is skill UI metadata, not a native role. Missing roles require the plugin's documented install/reload and a fresh session; never claim a general-purpose spawn loaded the registered role. Model/effort follow user and host settings rather than a mandatory routing table. Subagents inherit parent permissions/MCP; a read-only instruction is not separate sandbox isolation.
 

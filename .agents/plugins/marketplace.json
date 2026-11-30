@@ -1,14 +1,14 @@
 {
-  "name": "lukas-plugin",
+  "name": "dlukastack",
   "interface": {
-    "displayName": "Personal plugin"
+    "displayName": "Dlukastack"
   },
   "plugins": [
     {
-      "name": "lukas-plugin",
+      "name": "dlukastack",
       "source": {
         "source": "local",
-        "path": "./plugins/my-plugin"
+        "path": "./plugins/dlukastack"
       },
       "policy": {
         "installation": "AVAILABLE",

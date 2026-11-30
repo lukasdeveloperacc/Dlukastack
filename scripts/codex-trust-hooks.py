@@ -48,7 +48,7 @@ def trust_hooks(server, codex_home, plugin_ids):
                 hooks.append(hook)
         return hooks
 
-    call("initialize", {"clientInfo": {"name": "lukas-plugin-hook-setup", "version": "1"}})
+    call("initialize", {"clientInfo": {"name": "dlukastack-hook-setup", "version": "1"}})
     hooks = installed_hooks()
     edits = []
     for hook in hooks:

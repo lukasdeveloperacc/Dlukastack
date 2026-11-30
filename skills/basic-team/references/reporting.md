@@ -4,7 +4,7 @@ The current user-facing session is main and the only reporting writer. It select
 
 ## Select once; resume the same mode
 
-Inspect available tools and actual configuration. Missing tools alone do not prove Office absent. When enabled tools are missing, use supported discovery and the installed `lukas-plugin:mcp-setup` diagnostic guidance; do not change global configuration, install or restart shared services merely to choose a backend. On Claude Code, discovery is `ToolSearch` with `select:mcp__office__report,mcp__office__ask`; a startup `ECONNREFUSED` or one failed `curl` does not settle NOT READY. Attempt one supported discovery/reconnection recovery; retry only with new evidence. Continue independent work with unsynchronized terminal summaries until reporting recovers.
+Inspect available tools and actual configuration. Missing tools alone do not prove Office absent. When enabled tools are missing, use supported discovery and the installed `dlukastack:mcp-setup` diagnostic guidance; do not change global configuration, install or restart shared services merely to choose a backend. On Claude Code, discovery is `ToolSearch` with `select:mcp__office__report,mcp__office__ask`; a startup `ECONNREFUSED` or one failed `curl` does not settle NOT READY. Attempt one supported discovery/reconnection recovery; retry only with new evidence. Continue independent work with unsynchronized terminal summaries until reporting recovers.
 
 For enabled-but-unexposed tools, actor/seat display problems or payload readback, read [office-operations.md](office-operations.md). It separates transport readiness, saved report data and visible Office behavior.
 
