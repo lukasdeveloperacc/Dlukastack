@@ -1,9 +1,85 @@
 # Omni One-Taker
 
-[Omni One-Taker](SKILL.md)는 조사·운영·변경·리뷰 요청 하나를 현재 세션이 끝까지 책임지고 처리합니다. 필요하면 전문 에이전트(기획, UI, API/데이터, 문서, 리뷰)에게 범위를 나눠 맡기고, 근거를 확인한 뒤 마무리합니다.
+요청 하나를 현재 세션이 끝까지 책임집니다. 직접 처리하거나 전문 에이전트에게 나눠 맡기고, 결과를 확인한 뒤 마무리합니다.
 
-Codex에서 `$omni-one-taker 결제 실패 버그 고쳐줘`처럼 요청하세요. Claude Code에서는 `/dlukastack:omni-one-taker`로 호출합니다.
+## 이럴 때 씁니다
 
-- Slack으로 들어온 GlitchTip 장애는 [incident-triage](playbooks/incident-triage.md), 버그 수정은 [bug-fix](playbooks/bug-fix.md) 플레이북을 따릅니다.
-- 진행 상황은 Office(TaskReporter) 또는 HTML로 기록합니다. Office를 쓰려면 `mcp-setup`으로 office MCP를 켭니다. 기록 규칙은 [reporting.md](references/reporting.md)에 있습니다.
-- 전문 에이전트가 보이지 않으면 플러그인을 install/reload한 뒤 새 세션을 엽니다.
+- 조사, 운영 작업, 코드 변경, 리뷰를 끝까지 맡기고 싶을 때
+- 일이 UI, API, 문서처럼 여러 영역에 걸쳐 나눠 진행해야 할 때
+
+스킬 자체에 대한 질문에는 쓰이지 않습니다.
+
+## 사용법
+
+```text
+$omni-one-taker 결제 실패 버그 고쳐줘              # Codex
+/dlukastack:omni-one-taker 결제 실패 버그 고쳐줘   # Claude Code
+```
+
+요청 종류에 따라 끝나는 지점이 다릅니다.
+
+| 요청 | 끝나는 지점 |
+| --- | --- |
+| 조사, 조언 | 결론과 근거, 남은 불확실성을 보고 |
+| 기존 운영 작업 실행 | 실행한 뒤 결과를 확인 |
+| 변경 | 영향받는 호출부를 확인하고 통합 결과를 검증 |
+| 리뷰 | 요청 범위에 대한 근거 있는 지적을 보고 |
+
+원인만 물으면 진단으로 끝냅니다. 커밋, 푸시, 배포, 공유 설정 변경은 따로 허락받은 경우에만 합니다.
+
+## 전문 에이전트
+
+독립된 작업이나 판단이 도움이 될 때 맡깁니다. 파일 하나는 한 에이전트만 수정합니다.
+
+| 일 | Claude Code | Codex |
+| --- | --- | --- |
+| 기획 | `dlukastack:basic-planner` | `basic_planner` |
+| UI | `dlukastack:basic-frontend` | `basic_frontend` |
+| API, 데이터 | `dlukastack:basic-backend` | `basic_backend` |
+| 문서 | `dlukastack:basic-docs` | `basic_docs` |
+| 리뷰 | `dlukastack:basic-reviewer` | `basic_reviewer` |
+
+에이전트가 보이지 않으면 플러그인을 install 또는 reload한 뒤 새 세션을 엽니다.
+
+## 플레이북
+
+| 상황 | 따르는 문서 |
+| --- | --- |
+| Slack에 올라온 GlitchTip 오류 | [playbooks/incident-triage.md](playbooks/incident-triage.md) |
+| 고장 난 동작을 고쳐 달라는 요청 | [playbooks/bug-fix.md](playbooks/bug-fix.md) |
+
+출처가 불분명한 Slack 알림은 [slack-issue-alert](../slack-issue-alert/README.md)로 시작합니다. Slack 맥락 없는 GlitchTip 이슈는 [glitchtip-issue](../glitchtip-issue/README.md)로 바로 갑니다.
+
+## 독립 리뷰
+
+다음 변경은 크기와 무관하게 독립 리뷰를 거칩니다.
+
+- 권한 경계 변경
+- 데이터 마이그레이션
+- 여러 호출부가 공유하는 계약 변경
+
+리뷰 중에는 대상 내용을 수정하지 않습니다. 세 번 돌려도 수렴하지 않으면 수정을 멈추고 남은 지적과 대안을 보고합니다.
+
+## 진행 기록
+
+| 기록처 | 언제 쓰이나 |
+| --- | --- |
+| Office | [mcp-setup](../mcp-setup/README.md)으로 office MCP를 켜 둔 경우. 화면은 http://127.0.0.1:4780 입니다 |
+| HTML | Office가 없거나 꺼져 있는 경우. [scripts/progress.py](scripts/progress.py)가 HTML 한 장을 만들고 갱신합니다 |
+| Notion | Task 추적을 요청한 경우에만. [references/notion-tracking.md](references/notion-tracking.md)를 따릅니다 |
+
+## 파일 구성
+
+| 파일 | 내용 |
+| --- | --- |
+| [SKILL.md](SKILL.md) | 다음 행동 고르기, 위임, 검증 기준 |
+| [playbooks/incident-triage.md](playbooks/incident-triage.md) | Slack에서 발견한 GlitchTip 오류의 조사와 해결 |
+| [playbooks/bug-fix.md](playbooks/bug-fix.md) | 버그 재현, 수정, 확인 |
+| [references/reporting.md](references/reporting.md) | 진행 기록 규칙과 Office, HTML 선택 기준 |
+| [references/office-operations.md](references/office-operations.md) | Office 연결과 표시 문제 점검 |
+| [references/progress-example.md](references/progress-example.md) | HTML 진행 기록 예시 |
+| [references/team-contract.md](references/team-contract.md) | 메인 세션과 전문 에이전트의 역할 규칙 |
+| [references/briefs.md](references/briefs.md) | 에이전트에게 일을 맡길 때 쓰는 지시문 틀 |
+| [references/notion-tracking.md](references/notion-tracking.md) | Notion Task 기록 방법 |
+| [scripts/progress.py](scripts/progress.py) | HTML 진행 기록 생성과 갱신 |
+| [assets/progress-template.html](assets/progress-template.html) | HTML 진행 기록의 틀 |

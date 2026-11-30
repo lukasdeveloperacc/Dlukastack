@@ -1,8 +1,49 @@
 # Slack Issue Alert
 
-[Slack Issue Alert](SKILL.md)는 회사 Slack Issue 채널의 장애·오류 알림이나 제보 스레드에서 대상 사건을 특정하고, 원인·영향·기존 조치를 확인해 요청한 범위(조사 → 수정 → PR)까지 처리합니다.
+회사 Slack Issue 채널의 장애 알림이나 제보 스레드에서 출발해, 어떤 사건인지 특정하고 원인과 영향을 확인합니다. 수정과 PR은 요청한 경우에만 진행합니다.
 
-Slack 메시지 링크와 함께 Codex에서 `$slack-issue-alert 이 알림 원인 봐줘`라고 물어보세요. Claude Code에서는 `/dlukastack:slack-issue-alert`로 호출합니다.
+## 이럴 때 씁니다
 
-- GlitchTip 이벤트와 당시 코드 대조에는 [glitchtip-issue](../glitchtip-issue/README.md)를 함께 사용합니다. Slack 맥락 없이 GlitchTip 이슈만 받았다면 처음부터 그 스킬을 씁니다.
-- Slack 게시, PR 생성, 배포, 운영 작업 재실행은 요청받았을 때만 합니다.
+- Slack 메시지 링크나 스레드 내용을 주며 조사나 수정을 요청할 때
+- 채널 이름과 단서(시간대, 오류 문구, 서비스명)만 있을 때
+- 같은 알림이 다시 왔는데 중복 알림인지 새 실패인지 알고 싶을 때
+
+Slack 맥락 없이 GlitchTip 이슈만 받았다면 [glitchtip-issue](../glitchtip-issue/README.md)를 씁니다.
+
+## 사용법
+
+```text
+$slack-issue-alert <Slack 메시지 링크> 이 알림 원인 봐줘              # Codex
+/dlukastack:slack-issue-alert <Slack 메시지 링크> 이 알림 원인 봐줘   # Claude Code
+```
+
+| 이렇게 요청하면 | 여기까지 합니다 |
+| --- | --- |
+| 원인 확인, 또는 범위가 모호한 요청 | 읽기 전용 조사, 영향 확인, 기존 조치 조회 |
+| 수정 요청 | 실패 경로 수정과 검증 |
+| PR 요청 | 저장소의 PR 절차에 따른 PR 생성 |
+
+Slack 게시, 이슈 상태 변경, 머지, 배포, 운영 작업 재실행은 각각 요청받았을 때만 합니다.
+
+## 준비물
+
+- **Slack 도구**: 스레드를 읽는 데 씁니다. 접근이 막히면 직접 준 본문으로 진행합니다.
+- **Loki와 glitchtip MCP**: 로그와 이벤트를 조회하는 데 씁니다. 연결이 끊기면 [포트포워딩 복구](../glitchtip-issue/references/port-forward.md)를 따릅니다.
+
+## 처리 순서
+
+1. **사건 특정**: 스레드의 첫 제보와 후속 답글을 읽고 증상, 환경, 작업 ID와 요청 ID, 실제 실패 시각을 뽑습니다.
+2. **재알림 판별**: 같은 발생의 중복 알림인지 새 실패인지 대조합니다. 기존 조치가 있으면 발생 당시 릴리스에 그 수정이 들어 있었는지 확인합니다.
+3. **원인과 영향 확인**: 로그에서 작업 ID로 시작과 실패를 잇고, 대응하는 GlitchTip 이벤트를 찾아 당시 코드와 대조합니다.
+4. **요청 범위까지 처리**: 조사에서 멈추거나 수정과 PR까지 진행합니다.
+
+## 돌려받는 것
+
+사용자 증상과 영향으로 시작하는 보고입니다. 근거(Slack 스레드, 대상 이벤트, 당시 코드나 로그, 관련 PR), 수행한 수정과 검증, 미확인 항목과 남은 조치가 들어갑니다. 고객 데이터와 비밀 값은 넣지 않습니다.
+
+## 관련 스킬
+
+| 스킬 | 언제 함께 쓰나 |
+| --- | --- |
+| [glitchtip-issue](../glitchtip-issue/README.md) | 3단계에서 GlitchTip 이벤트와 당시 코드를 대조할 때 |
+| [omni-one-taker](../omni-one-taker/README.md) | Slack에서 발견한 GlitchTip 오류를 조사부터 수정까지 한 번에 맡길 때 |
