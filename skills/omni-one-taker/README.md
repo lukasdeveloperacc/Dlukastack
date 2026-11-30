@@ -47,6 +47,7 @@ $omni-one-taker 결제 실패 버그 고쳐줘              # Codex
 | --- | --- |
 | Slack에 올라온 GlitchTip 오류 | [playbooks/incident-triage.md](playbooks/incident-triage.md) |
 | 고장 난 동작을 고쳐 달라는 요청 | [playbooks/bug-fix.md](playbooks/bug-fix.md) |
+| 새 기능 구현, 제품 규칙 변경, 화면 디자인 개편 | [playbooks/feature.md](playbooks/feature.md) |
 
 출처가 불분명한 Slack 알림은 [slack-issue-alert](../slack-issue-alert/README.md)로 시작합니다. Slack 맥락 없는 GlitchTip 이슈는 [glitchtip-issue](../glitchtip-issue/README.md)로 바로 갑니다.
 
@@ -75,6 +76,7 @@ $omni-one-taker 결제 실패 버그 고쳐줘              # Codex
 | [SKILL.md](SKILL.md) | 다음 행동 고르기, 위임, 검증 기준 |
 | [playbooks/incident-triage.md](playbooks/incident-triage.md) | Slack에서 발견한 GlitchTip 오류의 조사와 해결 |
 | [playbooks/bug-fix.md](playbooks/bug-fix.md) | 버그 재현, 수정, 확인 |
+| [playbooks/feature.md](playbooks/feature.md) | 기준 문서에서 완료 조건을 정하고 화면·API의 실제 동작 확인 |
 | [references/reporting.md](references/reporting.md) | 진행 기록 규칙과 Office, HTML 선택 기준 |
 | [references/office-operations.md](references/office-operations.md) | Office 연결과 표시 문제 점검 |
 | [references/progress-example.md](references/progress-example.md) | HTML 진행 기록 예시 |

@@ -24,7 +24,11 @@ There is no automatic mid-run Office↔HTML switch, full local snapshot or migra
 
 Native tool exposure is not required if the supported configured HTTP MCP transport has recovered both schemas and a successful report. State reporting synchronization and actual question/answer verification separately; never create a fake question to qualify as ready. A later ask failure blocks only its dependent decision while Office mode is retained.
 
-Keep only minimal reconnection metadata at `<project>/docs/inprogress/<task-slug>.office.json`: `mode`, absolute `project_path`, `run_id`/`url` for Office, `page` for HTML, pending ask IDs and IDs awaiting closure. Preserve old `run_id`/`url` files as Office mode; establish and validate their project identity before a write. No tasks/reviews/decisions/full state belong in this sidecar. Existing plans and actor evidence are separate task artifacts, not a replicated tracker.
+For a new run, keep the sidecar and any HTML page in the project's designated progress-artifact directory. Otherwise use `<project>/docs/inprogress/` if project rules permit it. When that tree is restricted, use `~/.local/state/omni-one-taker/<project-key>/` with owner-only directory access. The key is the lowercase hex SHA-256 of the UTF-8 string returned by Python's `str(Path(project_path).resolve())`, with no appended newline. Report the actual path. If no allowed location is writable, continue independent work with terminal summaries and disclose the synchronization gap.
+
+On resume, look up this task's sidecar at its previously reported path if known, the designated directory, the legacy `docs/inprogress/` directory, and the private path computed above. Validate project and run/page identity before writing. Conflicting identities, a missing record for a known run, or a saved location now forbidden for writes leave reporting unsynchronized; retain known IDs and continue independent work without initializing a replacement.
+
+Keep only minimal reconnection metadata at `<report-directory>/<task-slug>.office.json`: `mode`, absolute `project_path`, `run_id`/`url` for Office, `page` for HTML, pending ask IDs and IDs awaiting closure. Preserve old `run_id`/`url` files as Office mode; establish and validate their project identity before a write. No tasks/reviews/decisions/full state belong in this sidecar. Existing plans and actor evidence are separate task artifacts, not a replicated tracker.
 
 Write small JSON to a temporary file in the same directory, validate it, then atomically rename over the sidecar. Save mode/run ID only after successful creation. If the creation response is lost, do not blindly create again or claim selection completed: identify the exact run or report unresolved identity. Validate saved project path and run/page identity on resume; mismatch is a blocker for reporting writes, not a reason to create another run.
 
@@ -119,7 +123,7 @@ Before claiming Office is closed, read only the exact run and check open tasks, 
 
 ## HTML only when selected initially
 
-Use `<project>/docs/inprogress/<task-slug>-<YYYYMMDD-HHmm>.html`. Initialize once, then send only changed fields via update; resume the saved page. Never initialize HTML because an Office run became unavailable. Run Python skill commands with `uv run`:
+Use `<report-directory>/<task-slug>-<YYYYMMDD-HHmm>.html`. Initialize once, then send only changed fields via update; resume the saved page. Never initialize HTML because an Office run became unavailable. Run Python skill commands with `uv run`:
 
 ```sh
 uv run "<omni-one-taker-dir>/scripts/progress.py" init "<page>" --title "<작업 이름>"
