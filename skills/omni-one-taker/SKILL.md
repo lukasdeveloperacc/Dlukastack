@@ -11,6 +11,8 @@ The user's current session owns the request, decisions, integration and completi
 
 For a GlitchTip error reported in Slack, use the [Slack incident playbook](playbooks/incident-triage.md) to investigate or fix it within the requested scope. If a Slack alert's source is unclear, start with [slack-issue-alert](../slack-issue-alert/SKILL.md) and enter the playbook when the thread or matching evidence identifies GlitchTip. A direct GlitchTip issue without Slack context goes straight to [glitchtip-issue](../glitchtip-issue/SKILL.md).
 
+For a direct request to fix broken behavior, use the [bug fix playbook](playbooks/bug-fix.md). When a domain workflow handles intake, enter the same playbook at its authorized fix step and carry its evidence forward. Diagnosis-only requests end with the findings.
+
 Identify what the user wants back, what actions they authorized and what observation would show success. Pick the next action from the evidence so far:
 
 - **Investigate or advise.** Use relevant sources or an applicable domain skill. Return the conclusion, supporting evidence and any unresolved uncertainty. A request to explain an error ends with the diagnosis. A request for a plan ends with the plan.
