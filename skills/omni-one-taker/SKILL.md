@@ -46,6 +46,8 @@ Match the check to the claim: corroborate an investigation, open an artifact, ex
 
 Return required findings to the current file owner. Rerun affected checks and have the reviewer verify the new delta and connected risks. Name applicable previous evidence instead of rerunning every persona; old PASS alone does not approve changed content. Recompute the owned diff before completion. Do not reopen accepted decisions without changed premises or a regression. After three nonconverging rounds, stop adding fixes and report open findings and alternatives for a user decision.
 
-Main closes the request when its acceptance criteria and required checks hold. Report the result, evidence, unresolved items, relevant changes and the reporting link. Distinguish product completion from reporting synchronization. Close only this run's settled agents.
+Once main verifies the requested outcome and all required checks and reviews, use the [completed-work playbook](playbooks/completed-work.md) once for the whole request before the final reply. This applies to findings and other verified deliverables as well as code changes. A turn ending, a subagent finishing, or a review still awaiting fixes leaves the handoff pending.
+
+Report the result, evidence, unresolved items, relevant changes and the reporting link alongside the explanation. Distinguish product completion from reporting synchronization. Close only this run's settled agents.
 
 Write to Notion only when the user requests Task tracking. For that workflow read [notion-tracking.md](references/notion-tracking.md). Commits, pushes, deployments and shared configuration changes require authority for those actions.

@@ -48,6 +48,7 @@ $omni-one-taker 결제 실패 버그 고쳐줘              # Codex
 | Slack에 올라온 GlitchTip 오류 | [playbooks/incident-triage.md](playbooks/incident-triage.md) |
 | 고장 난 동작을 고쳐 달라는 요청 | [playbooks/bug-fix.md](playbooks/bug-fix.md) |
 | 새 기능 구현, 제품 규칙 변경, 화면 디자인 개편 | [playbooks/feature.md](playbooks/feature.md) |
+| 요청한 작업의 완료 기준과 필수 검증을 충족 | [완료된 작업 설명](playbooks/completed-work.md) · Unpack으로 HTML을 만들고 절대 경로를 전달합니다. 쇼츠 요청 시 MP4와 플레이어를 제공합니다. |
 
 출처가 불분명한 Slack 알림은 [slack-issue-alert](../slack-issue-alert/README.md)로 시작합니다. Slack 맥락 없는 GlitchTip 이슈는 [glitchtip-issue](../glitchtip-issue/README.md)로 바로 갑니다.
 
