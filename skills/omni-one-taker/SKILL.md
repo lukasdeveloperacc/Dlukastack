@@ -7,6 +7,8 @@ description: Coordinate a scoped investigation, operation, change or review in t
 
 The user's current session owns the request, decisions, integration and completion. Main can do the work itself. Use [reporting.md](references/reporting.md) for the run's Office or HTML record. Reuse an active native Goal; create one only on explicit request. If requested Goal support is unavailable, disclose the continuation limit.
 
+As soon as Office returns the new run ID, post a clickable link in the current chat before starting or delegating the work. Use the task title in the link so the user knows what it opens, for example “[Office에서 로그인 오류 조사 진행 상황 보기](<run URL>)”. On resume, share the verified link to the existing run.
+
 ## Choose the next result
 
 For a GlitchTip error reported in Slack, use the [Slack incident playbook](playbooks/incident-triage.md) to investigate or fix it within the requested scope. If a Slack alert's source is unclear, start with [slack-issue-alert](../slack-issue-alert/SKILL.md) and enter the playbook when the thread or matching evidence identifies GlitchTip. A direct GlitchTip issue without Slack context goes straight to [glitchtip-issue](../glitchtip-issue/SKILL.md).
