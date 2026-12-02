@@ -23,9 +23,9 @@ $thegame-work-task 이 작업 TheGame 업무로 기록해줘              # Code
 
 | 시점 | Notion에서 일어나는 일 |
 | --- | --- |
-| 시작 | Task를 찾거나 새로 만들어 `IN PROGRESS`로 둡니다. 오늘 내 Daily의 "오늘 할 일"에 Task 멘션 체크박스를 넣습니다 |
+| 시작 | Task를 찾거나 새로 만들어 `IN PROGRESS`로 둡니다. 오늘 내 Daily의 "오늘 할 일"에 Task마다 카드 링크만 담은 체크박스 한 줄을 넣습니다 |
 | 재개 | 기억해 둔 Task를 다시 씁니다. 날짜가 바뀌었으면 오늘 Daily에도 연결합니다 |
-| 진행 중 | Slack 원문과 PR URL을 Task에 남깁니다. PR 본문의 관련 링크에는 Task와 Slack URL을 넣습니다 |
+| 진행 중 | 세부 TODO와 체크 상태는 Task 카드 본문의 작업 목록에 기록합니다. Slack 원문과 PR URL도 Task에 남깁니다. PR 본문의 관련 링크에는 Task와 Slack URL을 넣습니다 |
 | 완료 | Task에 완료 요약을 쓰고 `DONE`으로 바꿉니다. 연결된 Daily의 체크박스를 체크합니다 |
 
 Notion에 쓴 뒤에는 매번 다시 읽어 확인합니다. 본작업 전에 Task와 오늘 Daily 링크를 함께 보여 줍니다. 일부만 성공하면 확인된 것과 남은 것을 나눠 보고합니다.
