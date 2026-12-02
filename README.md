@@ -104,6 +104,7 @@ Notion MCP 연결이 필요합니다. 같은 Git 워크트리에서 새 세션�
 | 백엔드 | `dlukastack:basic-backend` | `basic_backend` |
 | 문서 | `dlukastack:basic-docs` | `basic_docs` |
 | 독립 리뷰 | `dlukastack:basic-reviewer` | `basic_reviewer` |
+| 리뷰 전 주석 점검 | `dlukastack:comment-lokas` | `comment_lokas` |
 
 ```text
 Codex: basic_backend에게 이 API 오류 수정과 관련 테스트를 맡겨줘
@@ -114,7 +115,9 @@ Claude: dlukastack:basic-frontend subagent로 로그인 오류 상태를 수정�
 선택 추적: $omni-one-taker로 작업하고 TheGame Notion Task에도 진행 상황을 남겨줘
 ```
 
-역할 원본은 `agents/basic-*.md`에서 수정합니다. Claude는 플러그인의 agents를 로드합니다. Codex는 설치 스크립트가 같은 원본을 `${CODEX_HOME:-$HOME/.codex}/agents/basic_*.toml`에 생성합니다. 생성물은 직접 수정하지 않습니다. `install/reload/remove`는 관리 파일만 처리하며 동명의 사용자 파일과 수정본을 보존합니다. Codex 마켓플레이스 설치만으로 native 역할 배포가 완료되지는 않으므로 위 설치 스크립트를 사용합니다. 갱신 후 새 세션에서 실제 역할 등록을 확인합니다. `skills/*/agents/openai.yaml`은 스킬 UI 설정입니다.
+역할 원본은 `agents/`의 Markdown 파일에서 수정합니다. Claude는 플러그인의 agents를 로드합니다. Codex는 설치 스크립트가 같은 원본으로 `${CODEX_HOME:-$HOME/.codex}/agents/`에 역할별 TOML을 생성합니다. 생성물은 직접 수정하지 않습니다. `install/reload/remove`는 관리 파일만 처리하며 동명의 사용자 파일과 수정본을 보존합니다. Codex 마켓플레이스 설치만으로 native 역할 배포가 완료되지는 않으므로 위 설치 스크립트를 사용합니다. 갱신 후 새 세션에서 실제 역할 등록을 확인합니다. `skills/*/agents/openai.yaml`은 스킬 UI 설정입니다.
+
+주석만 검토하려면 Codex에서 `$dlukastack:no-comments 이 PR의 주석을 검토해줘`, Claude Code에서 `/dlukastack:no-comments 이 PR의 주석을 검토해줘`로 직접 호출합니다. Omni로 코드를 구현하면 [리뷰 전 플레이북](skills/omni-one-taker/playbooks/pre-review.md)이 같은 스킬을 실행합니다.
 
 모델·effort는 사용자/호스트 설정을 따릅니다. 각 도구의 native `/goal`에 최종 완료 조건을 설정할 수 있으며 이미 활성인 목표를 재사용합니다. 스킬 호출만으로 새 Goal을 만들거나, 계획 요청을 구현으로 전환하지 않습니다. Agent Teams 활성화나 중첩 작업자 계층은 필요하지 않습니다.
 

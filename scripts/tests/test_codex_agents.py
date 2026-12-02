@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -22,8 +23,8 @@ class AgentInstallTests(unittest.TestCase):
         self.source.mkdir()
         self.home = self.root / 'codex'
         for role in self.module.ROLES:
-            (self.source / f'basic-{role}.md').write_text(
-                f'---\nname: basic-{role}\ndescription: "A {role}"\nmodel: inherit\n---\n\nKeep "quotes", 한글 and \\slashes.\n')
+            (self.source / f'{role}.md').write_text(
+                f'---\nname: {role}\ndescription: "A {role}"\nmodel: inherit\n---\n\nKeep "quotes", 한글 and \\slashes.\n')
 
     def install(self):
         self.module.install(self.source, self.home)
@@ -62,6 +63,25 @@ class AgentInstallTests(unittest.TestCase):
             self.install()
         self.module.remove(self.home)
         self.assertEqual(target.read_text(), 'customized')
+
+    def test_upgrade_adds_comment_reviewer_to_existing_install(self):
+        self.install()
+        agents = self.home / 'agents'
+        target = agents / 'comment_lokas.toml'
+        record = agents / self.module.STATE
+        previous = json.loads(record.read_text())
+        target.unlink()
+        del previous[target.name]
+        record.write_text(json.dumps(previous))
+
+        self.install()
+
+        parsed = tomllib.loads(target.read_text())
+        self.assertEqual(parsed['name'], 'comment_lokas')
+        self.assertEqual(parsed['description'], 'A comment-lokas')
+        current = json.loads(record.read_text())
+        self.assertEqual(current.pop(target.name), self.module.digest(target.read_bytes()))
+        self.assertEqual(current, previous)
 
     def test_symlink_and_corrupt_state_preserved(self):
         self.install()

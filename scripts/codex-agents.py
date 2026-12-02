@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Install this plugin's five Markdown roles as native Codex agents."""
+"""Install this plugin's Markdown roles as native Codex agents."""
 import argparse
 import hashlib
 import json
@@ -14,9 +14,16 @@ import sys
 import tempfile
 import tomllib
 
-ROLES = ('planner', 'frontend', 'backend', 'docs', 'reviewer')
+ROLES = {
+    'basic-planner': 'basic_planner',
+    'basic-frontend': 'basic_frontend',
+    'basic-backend': 'basic_backend',
+    'basic-docs': 'basic_docs',
+    'basic-reviewer': 'basic_reviewer',
+    'comment-lokas': 'comment_lokas',
+}
 STATE = '.lukas-plugin-agents.json'
-NAMES = {f'basic_{role}.toml' for role in ROLES}
+NAMES = {f'{name}.toml' for name in ROLES.values()}
 
 
 def digest(data):
@@ -55,24 +62,25 @@ def write(path, data):
             os.unlink(temporary)
 
 
-def render(source, role):
-    text = (source / f'basic-{role}.md').read_text()
+def render(source, role, name):
+    filename = f'{role}.md'
+    text = (source / filename).read_text()
     parts = text.split('---\n', 2)
     if len(parts) != 3 or parts[0]:
-        raise ValueError(f'invalid frontmatter: basic-{role}.md')
+        raise ValueError(f'invalid frontmatter: {filename}')
     fields = {}
     for line in parts[1].splitlines():
         key, separator, value = line.partition(': ')
         if not separator or key in fields:
-            raise ValueError(f'invalid metadata: basic-{role}.md')
+            raise ValueError(f'invalid metadata: {filename}')
         fields[key] = value
-    if set(fields) != {'name', 'description', 'model'} or fields['name'] != f'basic-{role}' or fields['model'] != 'inherit':
-        raise ValueError(f'unsupported metadata: basic-{role}.md')
+    if set(fields) != {'name', 'description', 'model'} or fields['name'] != role or fields['model'] != 'inherit':
+        raise ValueError(f'unsupported metadata: {filename}')
     description = json.loads(fields['description'])
     body = parts[2].lstrip('\n')
     if not isinstance(description, str) or not description.strip() or not body.strip():
-        raise ValueError(f'empty description or instructions: basic-{role}.md')
-    data = {'name': f'basic_{role}', 'description': description, 'developer_instructions': body}
+        raise ValueError(f'empty description or instructions: {filename}')
+    data = {'name': name, 'description': description, 'developer_instructions': body}
     output = ''.join(f'{key} = {json.dumps(value, ensure_ascii=False)}\n' for key, value in data.items())
     tomllib.loads(output)
     return output.encode()
@@ -81,7 +89,7 @@ def render(source, role):
 def install(source, home):
     path = directory(home)
     old = read_state(path / STATE)
-    outputs = {f'basic_{role}.toml': render(source, role) for role in ROLES}
+    outputs = {f'{name}.toml': render(source, role, name) for role, name in ROLES.items()}
     for name in outputs:
         target = path / name
         if target.is_symlink():

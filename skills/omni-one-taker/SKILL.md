@@ -15,6 +15,8 @@ For a GlitchTip error reported in Slack, use the [Slack incident playbook](playb
 
 For a direct request to fix broken behavior, use the [bug fix playbook](playbooks/bug-fix.md). When a domain workflow handles intake, enter the same playbook at its authorized fix step and carry its evidence forward. Diagnosis-only requests end with the findings.
 
+When the user asks to prevent repeated agent mistakes, use the [recurring mistake playbook](playbooks/recurring-mistakes.md) to run the bundled `correct` workflow. It uses repository evidence and, when available, Office retros. A correction to the current result stays with the current task. Submitting a routine retro ends the reporting step without starting `correct`.
+
 When a file, installed app, or website is a reference for development, use the [reference analysis playbook](playbooks/reference-analysis.md) to trace the behavior the user wants to carry over. If the request includes implementation, take those findings into the feature playbook.
 
 For a request to implement new behavior, change a product rule or redesign a screen, use the [feature playbook](playbooks/feature.md), including when main implements it directly. Restoring an agreed rule uses the bug fix playbook; changing the rule uses the feature playbook. Apply each to its part of a mixed request. A plan-only request stops at the proposed behavior and checks.
@@ -39,10 +41,13 @@ Use an appropriate domain skill in main or assign a registered specialist when i
 | API/data | `dlukastack:basic-backend` | `basic_backend` |
 | Documentation | `dlukastack:basic-docs` | `basic_docs` |
 | Review | `dlukastack:basic-reviewer` | `basic_reviewer` |
+| Pre-review comment check | `dlukastack:comment-lokas` | `comment_lokas` |
 
 Check actual native role availability. `agents/openai.yaml` is skill UI metadata, not a native role. Missing roles require the plugin's documented install/reload and a fresh session; never claim a general-purpose spawn loaded the registered role. Model/effort follow user and host settings rather than a mandatory routing table. Subagents inherit parent permissions/MCP; a read-only instruction is not separate sandbox isolation.
 
 ## Check evidence and finish
+
+After implementing a code change, use the [pre-review playbook](playbooks/pre-review.md) before freezing the diff for review, or before final verification when no independent review is needed. If a review fix changes code again, apply it to the new delta.
 
 Match the check to the claim: corroborate an investigation, open an artifact, exercise a changed behavior, or inspect a review's evidence. Preserve gaps and failures. Use relevant UI states, fixtures or connected-flow checks where the outcome depends on them.
 

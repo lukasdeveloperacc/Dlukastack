@@ -38,6 +38,7 @@ $omni-one-taker 결제 실패 버그 고쳐줘              # Codex
 | API, 데이터 | `dlukastack:basic-backend` | `basic_backend` |
 | 문서 | `dlukastack:basic-docs` | `basic_docs` |
 | 리뷰 | `dlukastack:basic-reviewer` | `basic_reviewer` |
+| 리뷰 전 주석 점검 | `dlukastack:comment-lokas` | `comment_lokas` |
 
 에이전트가 보이지 않으면 플러그인을 install 또는 reload한 뒤 새 세션을 엽니다.
 
@@ -47,8 +48,10 @@ $omni-one-taker 결제 실패 버그 고쳐줘              # Codex
 | --- | --- |
 | Slack에 올라온 GlitchTip 오류 | [playbooks/incident-triage.md](playbooks/incident-triage.md) |
 | 고장 난 동작을 고쳐 달라는 요청 | [playbooks/bug-fix.md](playbooks/bug-fix.md) |
+| “에이전트가 자꾸 생성 파일을 직접 고쳐. 재발을 막아줘” | [반복 실수 방지](playbooks/recurring-mistakes.md)에서 Office 회고와 저장소 이력을 대조하고 번들 `correct`로 예방책 검증 |
 | 파일·사이트의 동작 분석, 설치된 Mac 앱을 웹 개발에 참고 | [개발 참고 자료 분석](playbooks/reference-analysis.md) |
-| 새 기능 구현, 제품 규칙 변경, 화면 디자인 개편 | [playbooks/feature.md](playbooks/feature.md) |
+| 새 기능 구현, 제품 규칙 변경, 화면 디자인 개편 | [기능 구현](playbooks/feature.md)에서 바뀌는 동작과 관련된 과거 결함을 회귀 테스트에 반영 |
+| 코드 구현 후 리뷰할 변경본을 확정할 때 | [리뷰 전 점검](playbooks/pre-review.md)에서 독립 스킬 `no-comments` 호출 |
 | 요청한 작업의 완료 기준과 필수 검증을 충족 | [완료된 작업 설명](playbooks/completed-work.md) · Unpack의 기본 설명 깊이는 **따라가기**입니다. 인터랙티브 HTML을 만들고 최종 채팅에 클릭할 링크와 복사용 절대경로를 함께 표시합니다. 쇼츠 요청 시 MP4와 플레이어를 제공합니다. |
 
 출처가 불분명한 Slack 알림은 [slack-issue-alert](../slack-issue-alert/README.md)로 시작합니다. Slack 맥락 없는 GlitchTip 이슈는 [glitchtip-issue](../glitchtip-issue/README.md)로 바로 갑니다.

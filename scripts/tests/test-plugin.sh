@@ -183,6 +183,7 @@ expect_calls \
   "codex plugin list" \
   "$TRUST_HOOKS"
 [[ -f "$FAKE_HOME/.codex/agents/basic_backend.toml" ]]
+[[ -f "$FAKE_HOME/.codex/agents/comment_lokas.toml" ]]
 
 : > "$CALL_LOG"
 mkdir -p "$FAKE_HOME/.agents/skills/impeccable"
@@ -200,6 +201,7 @@ expect_calls \
   "npm uninstall -g @colbymchenry/codegraph"
 [[ ! -e "$FAKE_HOME/.agents/skills/impeccable" ]]
 [[ ! -e "$FAKE_HOME/.codex/agents/basic_backend.toml" ]]
+[[ ! -e "$FAKE_HOME/.codex/agents/comment_lokas.toml" ]]
 [[ -x "$STUB_BIN/omx" ]]
 
 : > "$CALL_LOG"
@@ -243,6 +245,7 @@ expect_calls \
   "$TRUST_HOOKS"
 [[ ! -e "$CACHE_DIR" ]]
 [[ "$(cat "$FAKE_HOME/.codex/AGENTS.md")" == 'Keep my user guidance' ]]
+[[ -f "$FAKE_HOME/.codex/agents/comment_lokas.toml" ]]
 
 # An orphaned marketplace root is removed and re-added instead of failing the install.
 : > "$CALL_LOG"
