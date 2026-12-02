@@ -52,7 +52,7 @@ $omni-one-taker 결제 실패 버그 고쳐줘              # Codex
 | 파일·사이트의 동작 분석, 설치된 Mac 앱을 웹 개발에 참고 | [개발 참고 자료 분석](playbooks/reference-analysis.md) |
 | 새 기능 구현, 제품 규칙 변경, 화면 디자인 개편 | [기능 구현](playbooks/feature.md)에서 바뀌는 동작과 관련된 과거 결함을 회귀 테스트에 반영 |
 | 코드 구현 후 리뷰할 변경본을 확정할 때 | [리뷰 전 점검](playbooks/pre-review.md)에서 독립 스킬 `no-comments` 호출 |
-| 기능 구현·버그 수정의 검증 | [verification](../verification/SKILL.md)으로 구현 전 정한 기준과 리뷰 전 실제 결과를 같은 작업 메모에 기록 |
+| 기능 구현·버그 수정의 검증 | [verification](../verification/SKILL.md)으로 필수 사례의 기대값을 구현 전에 정합니다. HTML 진행판에서는 [필수 검증 TODO](references/progress-example.md#required-verification)에 통과 결과·관찰값·근거가 있어야 완료할 수 있습니다. |
 | 사건 순서나 시작 상태에 따라 결과가 갈리는 변경 | [statechart](../statechart/SKILL.md)에서 검토한 경로에 실제 캡처·녹화 또는 실행 출력과 재현 순서를 연결합니다. 코드 변경을 Unpack으로 설명할 때 같은 경로와 근거를 보여줍니다. |
 | 요청한 작업의 완료 기준과 필수 검증을 충족 | [완료된 작업 설명](playbooks/completed-work.md)에 따라 간단한 기능·버그 검증은 채팅으로 보고합니다. 설명 자료를 요청하거나 여러 단계·전후 증거를 함께 볼 때는 Unpack으로 HTML을 제공하고, 쇼츠 요청 시 MP4와 플레이어를 제공합니다. |
 
@@ -74,7 +74,7 @@ $omni-one-taker 결제 실패 버그 고쳐줘              # Codex
 | --- | --- |
 | Office | [mcp-setup](../mcp-setup/README.md)으로 office MCP를 켜 둔 경우. 화면은 http://127.0.0.1:4780 입니다 |
 | HTML | Office가 없거나 꺼져 있는 경우. [scripts/progress.py](scripts/progress.py)가 HTML 한 장을 만들고 갱신합니다 |
-| Notion | Task 추적을 요청한 경우에만. [references/notion-tracking.md](references/notion-tracking.md)를 따릅니다 |
+| Notion | 이번 작업에 요청한 보드나 프로젝트의 상시 추적 대상으로 지정한 개인·팀 보드에 목표, 완료 기준, 실제 TODO별 체크 상태와 검증 결과를 기록합니다. TheGame으로 확인된 업무는 기존 회사 Task와 Daily를 이어 씁니다. [Task Board 작성·동기화](references/notion-tracking.md) |
 
 ## 파일 구성
 
@@ -91,4 +91,5 @@ $omni-one-taker 결제 실패 버그 고쳐줘              # Codex
 | [references/briefs.md](references/briefs.md) | 에이전트에게 일을 맡길 때 쓰는 지시문 틀 |
 | [references/notion-tracking.md](references/notion-tracking.md) | Notion Task 기록 방법 |
 | [scripts/progress.py](scripts/progress.py) | HTML 진행 기록 생성과 갱신 |
+| [scripts/notion_todos.py](scripts/notion_todos.py) | Office 또는 HTML에 저장된 실제 TODO를 읽어 Notion 체크리스트로 변환 |
 | [assets/progress-template.html](assets/progress-template.html) | HTML 진행 기록의 틀 |

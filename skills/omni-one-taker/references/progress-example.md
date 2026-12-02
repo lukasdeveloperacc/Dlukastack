@@ -37,6 +37,22 @@ This HTML run has one task. Main records what to check and then closes the run w
 
 Use the same task ID and explicit completion in Office. The initial stage can be `구현 로그인 오류 원인 조사` and the task lane `build`. Put the current action and next action in `note` or supported TODOs. At completion use a factual note such as `실패 로그와 인증 코드의 토큰 만료 분기가 일치`. Publish observed actor settings where available.
 
+## Required verification
+
+In HTML, declare a required case before implementation. The example follows one reservation through a cancellation and a late confirmation response.
+
+```json
+{"tasks":[{"id":"booking","title":"예약 취소 처리","lane":"build","status":"진행중","todos":[{"id":"late-confirm","text":"취소 뒤 확정 응답 수신","verification":{"expected":"화면과 재조회 결과 모두 예약 취소"}}]}]}
+```
+
+After executing the case, update the same IDs. Replace the example evidence reference with the real output or artifact for the verified revision.
+
+```json
+{"tasks":[{"id":"booking","status":"완료","todos":[{"id":"late-confirm","done":true,"verification":{"outcome":"passed","observed":"늦은 응답 수신 후 화면과 GET /booking 모두 취소","evidence":"CI run 153 / booking-late-confirm / replay.webm 00:05 및 response.json"}}]}],"stage":"완료"}
+```
+
+For a failed check, send `outcome: "failed"` with the actual `observed` value. For a check you could not run, send `outcome: "unverified"` with `reason`. Leave the TODO open in both cases. If a review changes the behavior under test, set the task to `진행중`, the TODO to `done: false`, and its outcome to `pending` in one patch. Include `stage: "수정"` when reopening a completed HTML run. Re-run the case on the new revision. On Office, carry the same information in the supported todo detail or task note as described in [reporting](reporting.md#office).
+
 ## Legacy compatibility fixture
 
 These older patches still update the same HTML page in order. They also illustrate a real independent review that found a required defect, a follow-up fix, and a separate closeout. For Office, publish observed actor settings and mark APPROVAL aggregate if the schema supports it.

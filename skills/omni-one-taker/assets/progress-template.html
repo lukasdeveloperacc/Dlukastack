@@ -19,7 +19,7 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 10px}
 .card[data-s="진행중"]{border-left-color:var(--run)}.card[data-s="완료"]{border-left-color:var(--done)}
 .card[data-s="중단"]{border-left-style:dashed}.card[data-s="중단"] h3{text-decoration:line-through}
 .card h3{font-size:15px;margin:4px 0}.model{display:inline-block;margin:4px 0 2px;font:600 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 6px;border-radius:4px;background:var(--line);color:var(--text)}.card small{display:block;color:var(--muted);font-size:12px}
-.work-details{margin:8px 0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px}.work-details dt{color:var(--muted);font-weight:600}.work-details dd{margin:0;white-space:pre-wrap}
+.work-details{margin:8px 0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px}.work-details dt{color:var(--muted);font-weight:600}.work-details dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:9px;border:1px solid currentColor;color:var(--wait)}
 .card[data-s="진행중"] .badge{color:var(--run)}.card[data-s="완료"] .badge{color:var(--done)}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}th{font-size:12px;color:var(--muted)}
@@ -65,6 +65,9 @@ const count = s => tasks.filter(t => t.status === s).length;
 $('counts').textContent = tasks.length ? `완료 ${count('완료')} · 진행중 ${count('진행중')} · 대기중 ${count('대기중')}${count('중단') ? ` · 중단 ${count('중단')}` : ''}` : '아직 없음';
 
 const statusOrder = ['진행중', '대기중', '완료', '중단'];
+const verificationOutcomes = new Map([
+  ['pending', '대기'], ['passed', '통과'], ['failed', '실패'], ['unverified', '미확인'],
+]);
 const orderedTasks = [...tasks].sort((a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status));
 if (!orderedTasks.length) $('tasks').append(el('p', '등록된 작업이 없습니다.', 'empty'));
 for (const t of orderedTasks) {
@@ -80,7 +83,7 @@ for (const t of orderedTasks) {
   const todos = t.todos || [];
   if (todos.length) {
     const done = todos.filter(d => d.done).length, box = el('details', null, 'todos'), bar = el('progress');
-    bar.max = todos.length; bar.value = done; box.open = t.status === '진행중';
+    bar.max = todos.length; bar.value = done; box.open = t.status === '진행중' || todos.some(todo => todo.verification);
     box.append(el('summary', `할 일 ${done}/${todos.length}`), bar);
     const phases = new Map();  // phase groups keep first-appearance order
     for (const d of todos) { const k = d.phase || ''; if (!phases.has(k)) phases.set(k, []); phases.get(k).push(d); }
@@ -90,6 +93,31 @@ for (const t of orderedTasks) {
       for (const d of list) {
         const li = el('li', null, d.done ? 'done' : ''), mark = (d.done ? '☑ ' : '☐ ') + d.text;
         if (d.detail) { const more = el('details'); more.append(el('summary', mark), el('small', d.detail, 'note')); li.append(more); } else li.textContent = mark;
+        if (d.verification) {
+          const verification = d.verification;
+          const outcome = verificationOutcomes.get(verification.outcome || 'pending');
+          const details = el('dl', null, 'work-details');
+          details.append(el('dt', '필수 검증'), el('dd', outcome));
+          for (const [key, label] of [['expected', '기대 결과'], ['observed', '실제 결과'], ['evidence', '근거'], ['reason', '사유']]) {
+            const value = verification[key];
+            if (!value) continue;
+            const entry = el('dd', value);
+            if (key === 'evidence' && /^https?:\/\/\S+$/i.test(value.trim())) {
+              try {
+                const url = new URL(value);
+                if (url.protocol === 'https:' || url.protocol === 'http:') {
+                  const link = el('a', value);
+                  link.href = url.href;
+                  entry.replaceChildren(link);
+                }
+              } catch {
+                // A reference that cannot be parsed stays readable as text.
+              }
+            }
+            details.append(el('dt', label), entry);
+          }
+          li.append(details);
+        }
         ul.append(li);
       }
       box.append(ul);

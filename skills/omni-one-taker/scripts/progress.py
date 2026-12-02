@@ -21,7 +21,9 @@ CLOSED = ("완료", "중단")
 STAGES = ("진행중", "완료", "중단", "계획", "구현", "리뷰", "수정", "마무리")
 REVIEWERS = ("Karpathy Agent", "Ponytail Agent", "Impeccable Agent", "E2E Agent")
 TEXT = ("title", "stage", "summary", "todo", "blockers")
-TODO_KEYS = ("id", "text", "phase", "done", "detail")
+TODO_KEYS = ("id", "text", "phase", "done", "detail", "verification")
+VERIFICATION_KEYS = ("expected", "outcome", "observed", "evidence", "reason")
+VERIFICATION_OUTCOMES = ("pending", "passed", "failed", "unverified")
 
 
 def fail(message):
@@ -55,6 +57,49 @@ def merge(old, new, key):
         else:
             merged[index] = {**merged[index], **item}
     return merged
+
+
+def merge_todos(task_id, old, patch):
+    by_id = {todo["id"]: todo for todo in old}
+    for todo in patch:
+        todo_id = todo["id"]
+        previous = by_id.get(todo_id, {})
+        if "verification" in todo:
+            verification = todo["verification"]
+            label = f"task {task_id} todo {todo_id}: verification"
+            if not isinstance(verification, dict):
+                fail(f"{label} must be an object")
+            unexpected = set(verification) - set(VERIFICATION_KEYS)
+            if unexpected:
+                fail(f"{label} has unknown fields: {', '.join(sorted(unexpected))}")
+            if any(not isinstance(value, str) for value in verification.values()):
+                fail(f"{label} fields must be strings")
+            prior = previous.get("verification", {})
+            prior_outcome = prior.get("outcome", "pending")
+            revised = "expected" in verification and verification["expected"] != prior.get("expected")
+            restarted = prior_outcome != "pending" and verification.get("outcome", prior_outcome) != prior_outcome
+            if revised or restarted:
+                # Evidence for a different expectation or outcome cannot complete this case.
+                prior = {key: prior[key] for key in ("expected",) if key in prior}
+            todo = {**todo, "verification": {**prior, **verification}}
+        by_id[todo_id] = {**previous, **todo}
+    return list(by_id.values())
+
+
+def validate_verification(task, todo, run_completed):
+    label = f"task {task['id']} todo {todo['id']}: verification"
+    case = todo["verification"]
+    if not case.get("expected", "").strip():
+        fail(f"{label} needs a nonblank expected result")
+    outcome = case.get("outcome", "pending")
+    if outcome not in VERIFICATION_OUTCOMES:
+        fail(f"{label} outcome must be one of: {', '.join(VERIFICATION_OUTCOMES)}")
+    fields = {"passed": ("observed", "evidence"), "failed": ("observed",), "unverified": ("reason",)}
+    missing = [key for key in fields.get(outcome, ()) if not case.get(key, "").strip()]
+    if missing:
+        fail(f"{label} outcome {outcome} needs nonblank {', '.join(missing)}")
+    if outcome != "passed" and (todo.get("done") or task["status"] == "완료" or run_completed):
+        fail(f"{label} must pass with observed result and evidence before completion (outcome: {outcome})")
 
 
 def apply(data, patch):
@@ -106,10 +151,10 @@ def apply(data, patch):
     now = datetime.now().astimezone().isoformat(timespec="seconds")
     before = {t["id"]: t.get("status") for t in data.get("tasks", [])}
     tasks = data.get("tasks", [])
-    for item in patch.get("tasks", []):  # todos merge by id inside their task, so ticking one sends only {id, done}
+    for item in patch.get("tasks", []):
         if "todos" in item:
             old = next((t.get("todos", []) for t in tasks if t.get("id") == item["id"]), [])
-            item = {**item, "todos": merge(old, item["todos"], lambda d: d["id"])}
+            item = {**item, "todos": merge_todos(item["id"], old, item["todos"])}
         tasks = merge(tasks, [item], lambda t: t.get("id"))
     data["tasks"] = tasks
     for task in data["tasks"]:
@@ -145,14 +190,20 @@ def apply(data, patch):
         if word != "완료":
             data["stage"] = "완료"
     # same rule and messages as TaskReporter server/progress.ts: a missing done counts as unfinished
+    run_completed = data.get("stage", "").partition(" ")[0] == "완료"
     unfinished = []
     for task in data["tasks"]:
-        todos = [d["id"] for d in task.get("todos", []) if d.get("done") is not True]
+        todos = []
+        for todo in task.get("todos", []):
+            if "verification" in todo:
+                validate_verification(task, todo, run_completed)
+            if todo.get("done") is not True:
+                todos.append(todo["id"])
         if todos and task["status"] == "완료":
             fail(f"task {task['id']}: unfinished TODOs: {', '.join(todos)}")
         if todos:
             unfinished.append(f"{task['id']}: {', '.join(todos)}")
-    if data.get("stage", "").partition(" ")[0] == "완료" and unfinished:
+    if run_completed and unfinished:
         fail(f"run stage 완료 has unfinished TODOs: {'; '.join(unfinished)}; resolve them or interrupt the run")
     data["updated"] = now
     return data

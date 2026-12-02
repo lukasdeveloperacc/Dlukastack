@@ -77,6 +77,83 @@ class ProgressTests(unittest.TestCase):
         result = self.update({"stage": "중단", "tasks": [{"id": "FE", "status": "완료", "todos": [{"id": "FE-2", "done": True}]}]})
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_required_verification_survives_resume_and_blocks_empty_completion(self):
+        self.assertEqual(self.cli("init", str(self.page)).returncode, 0)
+        expected = "취소 후 늦은 응답을 받아도 취소 유지"
+        result = self.update({"tasks": [{"id": "BUILD", "status": "진행중", "todos": [
+            {"id": "LATE", "text": "취소 후 응답 재현", "verification": {"expected": expected}},
+        ]}, {"id": "FINISH", "lane": "finish"}]})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        original = self.page.read_bytes()
+
+        # Every update starts a new CLI process and reads the saved requirements.
+        invalid_todos = (
+            {"id": "LATE", "done": True},
+            {"id": "LATE", "done": True, "verification": {"outcome": "passed", "observed": "취소", "evidence": " "}},
+            {"id": "LATE", "done": True, "verification": {"outcome": "passed", "evidence": "evidence/repro.log"}},
+            {"id": "LATE", "done": True, "verification": None},
+            {"id": "LATE", "verification": {"expected": ""}},
+        )
+        for todo in invalid_todos:
+            with self.subTest(todo=todo):
+                result = self.update({"summary": "should not be saved", "tasks": [
+                    {"id": "BUILD", "status": "완료", "todos": [todo]},
+                    {"id": "FINISH", "status": "완료"},
+                ]})
+                self.assertEqual(result.returncode, 2, result.stdout)
+                self.assertIn("LATE", result.stderr)
+                self.assertEqual(self.page.read_bytes(), original)
+
+        facts = {"observed": "취소", "evidence": "evidence/repro.log"}
+        result = self.update({"tasks": [{"id": "BUILD", "todos": [{"id": "LATE", "verification": facts}]}]})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        result = self.update({"tasks": [{"id": "BUILD", "status": "완료", "todos": [
+            {"id": "LATE", "done": True, "verification": {"outcome": "passed"}},
+        ]}, {"id": "FINISH", "status": "완료"}]})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.data()["stage"], "완료")
+        self.assertEqual(self.data()["tasks"][0]["todos"][0]["verification"],
+                         {"expected": expected, "outcome": "passed", **facts})
+
+        saved = self.page.read_bytes()
+        result = self.update({"tasks": [{"id": "BUILD", "todos": [
+            {"id": "LATE", "verification": {"expected": "취소 후 확정"}},
+        ]}]})
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertEqual(self.page.read_bytes(), saved)
+
+        result = self.update({"stage": "수정", "tasks": [{"id": "BUILD", "status": "진행중", "todos": [
+            {"id": "LATE", "done": False, "verification": {"outcome": "pending"}},
+        ]}]})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.data()["tasks"][0]["todos"][0]["verification"], {"expected": expected, "outcome": "pending"})
+
+    def test_required_verification_records_unverified_outcome_and_allows_interruption(self):
+        self.assertEqual(self.cli("init", str(self.page)).returncode, 0)
+        verification = {"expected": "목록을 다시 열면 저장값 표시", "outcome": "unverified", "reason": "테스트 계정 없음"}
+        result = self.update({"stage": "중단", "tasks": [{"id": "BUILD", "status": "중단", "todos": [
+            {"id": "SAVE", "verification": verification},
+        ]}]})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.data()["tasks"][0]["todos"][0]["verification"], verification)
+        saved = self.page.read_bytes()
+        result = self.update({"stage": "완료"})
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("SAVE", result.stderr)
+        self.assertEqual(self.page.read_bytes(), saved)
+
+        result = self.update({"tasks": [{"id": "BUILD", "todos": [
+            {"id": "SAVE", "verification": {"outcome": "failed", "observed": "이전 저장값 표시"}},
+        ]}]})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.data()["tasks"][0]["todos"][0]["verification"],
+                         {"expected": verification["expected"], "outcome": "failed", "observed": "이전 저장값 표시"})
+        result = self.update({"tasks": [{"id": "BUILD", "todos": [
+            {"id": "SAVE", "verification": {"outcome": "passed", "evidence": "run/webm"}},
+        ]}]})
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("observed", result.stderr)
+
     def test_bad_input_is_rejected_without_touching_the_page(self):
         self.cli("init", str(self.page))
         before = self.page.read_bytes()
@@ -103,7 +180,7 @@ class ProgressTests(unittest.TestCase):
 
     def test_standalone_investigation_starts_and_finishes_directly(self):
         example = (SCRIPT.parents[1] / "references" / "progress-example.md").read_text()
-        investigation, _ = example.split("\n## Legacy compatibility fixture\n", 1)
+        investigation = example.split("\n## Standalone investigation\n", 1)[1].split("\n## ", 1)[0]
         start, finish = re.findall(r"```json\n(.*?)```", investigation, re.S)
         self.assertEqual(self.cli("init", str(self.page)).returncode, 0)
         self.assertEqual(self.data()["stage"], "진행중")
@@ -128,6 +205,23 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual((task["id"], task["status"], task["owner"]), ("AUTH", "완료", "leader"))
         self.assertEqual(task["evidence"], "실패 로그와 인증 코드의 토큰 만료 분기가 일치")
         self.assertEqual((task["blocker"], task["next"]), ("", ""))
+
+    def test_required_verification_example_upgrades_an_older_page(self):
+        example = (SCRIPT.parents[1] / "references" / "progress-example.md").read_text()
+        section = example.split("\n## Required verification\n", 1)[1].split("\n## ", 1)[0]
+        start, finish = re.findall(r"```json\n(.*?)```", section, re.S)
+        self.assertEqual(self.cli("init", str(self.page)).returncode, 0)
+
+        # Simulate a template saved before the required verification renderer.
+        html = self.page.read_text(encoding="utf-8")
+        self.assertIn("const verificationOutcomes", html)
+        self.page.write_text(html.replace("const verificationOutcomes", "const oldOutcomes"), encoding="utf-8")
+        result = self.cli("update", str(self.page), "--input", "-", stdin=start)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("const verificationOutcomes", self.page.read_text(encoding="utf-8"))
+        result = self.cli("update", str(self.page), "--input", "-", stdin=finish)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.data()["stage"], "완료")
 
     def test_legacy_reference_patches_apply_in_order(self):
         example = (SCRIPT.parents[1] / "references" / "progress-example.md").read_text()

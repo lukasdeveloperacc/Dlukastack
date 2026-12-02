@@ -1,43 +1,47 @@
 # Optional Notion Task tracking
 
-Use this board only for confirmed TheGame work when the user requests Notion tracking. Main alone mirrors the published tasks; native subagents never write Notion. Follow [reporting.md](reporting.md).
+Use when the user requests Notion tracking for this run or has explicitly designated a default Task Board for this project. Main writes to Notion and uses the reporting backend already selected in [reporting.md](reporting.md). Office is the source of truth when selected. Use the saved progress page only for a run that already selected HTML. An unavailable report or Notion tool leaves synchronization pending. Continue independent work and report what could not be synchronized.
 
-Root alone selects the reporting backend and mirrors its **published tasks** to Notion. Office is used when ready; HTML is selected only when Office is explicitly absent/disabled at startup. Keep that selection on resume and during outages. Normal Office runs create no HTML or full local snapshot. Notion never chooses the backend, schedules agents, or becomes a fallback source of truth. A Notion failure does not block product work. In the instructions below, “report” means the selected Office run or HTML page, and “report link” means its URL or absolute page path.
+## Target and identity
 
-## Notion target
+- Use the Task Board data source or parent page the user supplied or already designated for the same project. Fetch that target before the first write. For a data source, use the returned title property and map active and completed to unambiguous existing status options. Set other fields only when the schema and task establish their meaning. For a parent page, create a child page titled with the requested outcome. If the destination is unclear, ask for the target and continue the report meanwhile.
+- Only for confirmed TheGame work, follow [thegame-work-task](../../thegame-work-task/SKILL.md) for company properties, the existing Task URL, and Daily Scrum. Reuse that Task if the workflow registered one, preserving its Scrum backlink, Slack and PR links. Keep that adapter's same-turn intake and completion order. Other destinations use their own schema.
+- Use the report decision titled `Notion Task` to record the page URL. Put a link to the selected report in the card. Confirm the link is usable by the intended audience. For a local URL or path, label it as local and include accessible evidence separately when available.
+- Resume using the recorded URL and run marker. Fetch the page before writing. If a creation response is lost, reconcile the exact run marker in the selected destination before retrying, or leave synchronization pending if the result is uncertain. A matching card title is insufficient. If the URL was returned but recording it failed, keep that URL and record it on the same run on retry. An explicitly linked or adapter-confirmed earlier card can receive the run marker on its first sync. If it already points to another run, reconcile the report identity before editing its checklist.
 
-- Task Board data source: `collection://33b8a6cf-b7d4-8106-bca5-000bef4c35a9` (database https://app.notion.com/p/33b8a6cfb7d48026833cc7effb3b6111).
-- Tools: Notion MCP `notion-fetch`, `notion-get-self`, `notion-create-pages`, `notion-update-page`. If they are unavailable, do not enable MCP or change shared configuration automatically; add a `Notion Task` decision saying so and run the rest of omni-one-taker normally.
-- Properties used: `업무명` (title), `Status` (`TODO`, `IN PROGRESS`, `DONE`), `작성자` and `담당자` (the connected user from `notion-get-self`), `작업유형` (one of `feature`, `fix`, `refactor`, `docs`, `chore`, `uiux`), `프로젝트` (multi-select). Apply the [Milestone rules](../../thegame-work-task/SKILL.md#milestone) on creation, including checking the stored relation after creating the Task. Leave other unspecified properties empty. If a create call rejects a property or option, fetch the data source again and use what it shows; the schema may have changed.
+## Read the published actions
 
-## When to touch Notion
+After the first actual actions are published and whenever actions change, read back the selected report. Use Office `get_run` without `task_ids` and confirm the saved project and run ID. For older Office, use the exact read-only run lookup in [reporting.md](reporting.md) and normalize the verified run object to `{run_id, state}`, retaining `state.tasks[].todos`. For HTML, use the saved progress page.
 
-When this run also tracks the user's Daily Scrum through [thegame-work-task](../../thegame-work-task/SKILL.md), use one Task for both workflows. On confirmed intake, run the skill’s same-turn Task and Daily registration before product work, including its reporting and retry steps if Daily synchronization is blocked. At the published-task checkpoint, reuse that Task URL. Record that URL in the report and add the report link and checklist to the existing page, preserving its Scrum backlink, Slack and PR links. The skill handles the Scrum item and related links. At verified completion, sync the checklist first, then use thegame-work-task's completion sequence to write the conclusion, set DONE and check the Scrum item. If the same work reopens, restore the linked TODO to pending and remember the Task again.
+Run the read-only [TODO projection](../scripts/notion_todos.py). For Office, pass the verified JSON run object on stdin without saving the full report to disk. For HTML, the script uses the embedded saved report.
 
-**Create (published-task checkpoint, after the selected report first contains the task list).** One `notion-create-pages` call with parent `data_source_id` above, icon `✅`, no template (the default template adds a placeholder to-do):
-
-- `업무명`: a short Korean summary of the requested outcome, the same as the run title.
-- `Status`: `IN PROGRESS`. `작성자`, `담당자`: the connected user.
-- `작업유형`: the closest single type for the request.
-- `프로젝트`: the option whose name matches the repository directory name, if one exists. Otherwise leave it empty; do not invent options.
-- Content (Notion markdown, nothing else):
-
-```markdown
-<one or two lines: the goal of the request>
-
-진행 페이지: `<report link>`
-
-### 작업
-- [x] 로그인 오류 원인 확인
-- [ ] 토큰 갱신 동작 검증
+```bash
+uv run <skill-dir>/scripts/notion_todos.py --office <run-id>
+uv run <skill-dir>/scripts/notion_todos.py --html <saved-progress-page>
 ```
 
-Mirror each published task once under `작업` using its exact `title`. Checked means the task is `완료` in the report. Then add a decision to the report: `{"title": "Notion Task", "body": "<page URL>"}`. That URL is how a resumed run finds the Task again; never create a second Task for the same run and never pick one by searching titles. If creation succeeded but recording the URL failed, retain the returned identity in the run evidence and retry that decision on the same run. An uncertain creation response requires reconciliation before any retry; do not risk creating another Task. If Office is unavailable on resume, leave Notion synchronization pending until the existing run identity and published tasks can be verified.
+Use the generated `items` in report order. These come from `tasks[].todos[]`, with each item's actual action text and its own checked state. Actor/card titles, card status and the run's top-level `todo` (user action or decision) never supply checklist text or completion. A stopped action stays unchecked and displays `(중단)`; a completed action stays checked. Report any projected `missing_text` entries as a sync gap, then correct their action text in the report before syncing. If Office does not support itemized TODOs, leave the checklist pending and disclose the limitation. If actions are not published yet, omit the checklist. A new generic card can wait for the first published action. A card that the adapter already registered can receive the known outcome and report link first.
 
-**Sync (published-task/status checkpoint).** After main successfully publishes a new task or status, edit the same Notion page with `notion-update-page` `update_content`. Update an existing checklist entry in place, including entries under earlier lane headings. Append new entries under `작업`, adding that heading at the end of the checklist if missing. Change `- [ ] <title>` to `- [x] <title>` on `완료` and back to `- [ ]` on reopen. A task that becomes `중단` stays unchecked with its title struck through (`- [ ] ~~<title>~~`); remove the strike-through on reopen. When a task reopens a completed run, separately call `update_properties` to restore `Status` to `IN PROGRESS`. Fetch the page first when unsure of its current text. Preserve the goal line, path line and user additions.
+## Card template
 
-**Finish (verified-completion checkpoint).** After the final report is ready, make sure every to-do matches the report, then set `Status` to `DONE` with a separate `update_properties` call (`update_content` ignores `properties` passed alongside it), and fetch the page once to confirm the status and checkboxes. If the run stops blocked or the user cancels, keep `IN PROGRESS`, leave unfinished to-dos unchecked (struck through if `중단`, as in Sync), and insert one line at the top: `막힘: <reason>`. Include the Task URL in the final report.
+Use Notion-flavored Markdown and Korean unless the user requests another language. Use the requested outcome as the title and the content below as the card's working structure. Write concrete statements supported by the task and evidence. Include optional sections only when there is information to convey.
 
-## Keep it clean
+| Section | What to write |
+| --- | --- |
+| 목표와 배경 | What needs to change and why it matters to the reader. |
+| 범위와 완료 기준 | The affected flow and observable acceptance criteria. Mention scope boundaries when agreed. |
+| 작업 체크리스트 | One real published action per checkbox using the generated Markdown. |
+| 검증 결과 | The observed result, revision or environment when material, and a link to the evidence a reviewer can open. |
+| 결정과 남은 일 | Material decisions, unresolved risks, blockers, or the next action when known. |
+| 관련 링크 | The report and relevant spec, issue, PR, or evidence. |
 
-The Task is read by teammates who did not watch the run: goal, link and checklist only. Do not copy model IDs, effort, owners, review findings, test output or file lists into Notion; those stay in the report and its evidence. Write in Korean unless the user asks otherwise. Do not mark Notion DONE while required reviews, final verification, or reporting synchronization are unresolved. A failed Notion write is noted in the next briefing and retried at the next checkpoint; it never pauses agents or repeats product work.
+For example, a refund CSV card can state “부분 환불한 주문의 CSV에서 환불 행을 확인할 수 있어야 한다” under **범위와 완료 기준**, then include the actual action “같은 주문의 화면과 CSV 환불액 대조” from the report. Once verified, record “부분 환불 1건과 전체 환불 1건에서 CSV 환불액이 주문 상세와 일치했다” under **검증 결과** and link the actual test evidence. Keep raw logs, model settings, private artifacts and detailed review transcripts in the report.
+
+## Sync and finish
+
+1. Consult the Notion MCP docs for `notion://docs/notion-flavored-markdown-spec` before writing body content. Create with the generated content and confirmed schema. Use the existing page if linked. Avoid templates that insert example tasks. Put the generated `tracking_markdown` at the bottom of the card. This collapsible block contains the run marker and the label fingerprints. Add only one per run.
+2. Fetch the page and identify each managed checkbox by its muted inline reference, for example `API/RETRY·8de4f3`. Match the exact run marker in **동기화 기록**. Each affected reference must identify a single checkbox on the card and have no metadata entry belonging to a different run. The reference identifies the run, report task ID and TODO ID, even when a card explicitly tracks two runs with identical titles or TODO IDs. Wording edits and reopen use that same reference. Separate actions with identical text have separate references.
+3. Update only the matching checkbox, using its actual fetched block representation and a unique exact `content_updates` match with `replace_all_matches` disabled. Take the checked flag from the report even when it changes back to unchecked. For a label change, use `uv run <skill-dir>/scripts/notion_todos.py --label '<visible label>'` on the fetched checkbox text without its reference. If it matches that item's saved fingerprint in **동기화 기록**, replace the checkbox label and fingerprint in the same update. If the fetched label already matches the report, reconcile missing or stale metadata with the matching row. If the fetched label differs from both, preserve the human edit and sync the check flag only if it can be isolated. Preserve surrounding notes, manually added checkboxes and links. For duplicate references, ambiguous matches or conflicting edits, leave that item pending and record why.
+4. Insert new items under **작업 체크리스트** using a unique anchor or a new section if missing. Add each new item's `metadata` to the run's existing **동기화 기록** block, preserving prior entries. Entries from older versions without references stay intact. If an unmarked entry could be the same action, use a confirmed identity before attaching a reference or adding another row. A source item omitted from a read or a previously synchronized block missing from Notion needs reconciliation before removal or reinsertion.
+5. Fetch again after writes and compare references, checked flags and generated content that should have changed. Add the verified result and accessible evidence to the card when available, preserving human additions. After verified project completion and a matching checklist, separately update the mapped board property if available, then confirm it by fetch. In TheGame mode, run the adapter’s completion sequence after this checklist sync. On interruption, preserve unfinished items and record the known blocker or next action. On reopen, restore the mapped active status if available and follow the adapter's linked Daily reopening steps when applicable. Keep manual body edits and property mappings from the fetched schema.
+6. Include the card URL and any outstanding synchronization in the final report. When a write fails or its response is uncertain, read both sources again before retrying at the next checkpoint.

@@ -87,7 +87,9 @@ Claude: /dlukastack:obsidian-work /절대경로/업무-vault에 이번 세션 �
 
 # TheGame Notion 업무 추적
 
-새 작업을 요청했을 때 소속이 불분명하면 에이전트가 “이번 작업을 TheGame 업무로 기록할까요?”라고 묻습니다. “응”이면 같은 응답에서 Task를 오늘 내 Daily의 **🎯 오늘 할 일**에 체크박스로 연결합니다. Daily를 다시 읽고 Task와 Daily 링크를 보여준 뒤 작업을 시작합니다. Daily 기록이 보류되면 그 이유를 알려줍니다. “아니”면 기록 없이 작업합니다. 다음 날 같은 작업을 이어가면 기존 Task를 그날의 내 Daily에도 연결합니다. 그날의 Daily가 없으면 새로 만들고, 어제 Daily와의 연결도 보존합니다.
+TheGame 업무 추적을 명시하거나 `$thegame-work-task`를 호출하면, 같은 응답에서 Task를 오늘 내 Daily의 **🎯 오늘 할 일**에 카드 멘션 체크박스 한 줄로 연결합니다. Daily를 다시 읽고 Task와 Daily 링크를 보여준 뒤 작업을 시작합니다. 다음 날 같은 업무를 재개하면 기존 Task를 그날의 Daily에도 연결합니다. 개인 작업이나 다른 회사 업무는 사용자가 지정한 Task Board에 기록할 수 있습니다. [일반 Task Board 연동](skills/omni-one-taker/references/notion-tracking.md)
+
+회사 업무 위주의 CLI 세션에서 추적 여부를 먼저 묻게 하려면 `DLUKASTACK_THEGAME_INTAKE=1 codex` 또는 `DLUKASTACK_THEGAME_INTAKE=1 claude`로 실행합니다. 이 모드는 소속이 정해지지 않은 새 구현·수정·조사 요청에만 적용됩니다. [TheGame 사용법](skills/thegame-work-task/README.md)
 
 `$thegame-work-task 정산 CSV 환불 누락 수정 시작해줘. 관련 Slack은 <스레드 URL>이야`처럼 TheGame 업무 추적을 요청하면 TaskBoard에 업무를 등록하고 오늘 내 Daily Scrum TODO와 연결합니다. 이 업무의 PR을 만들 때는 Task와 Slack 원문을 PR에 넣고, PR 링크도 Task에 기록합니다. 완료 기준을 충족하면 Task에 결과와 확인 근거를 요약하고 상태를 DONE으로 바꿉니다. 연결된 Daily의 해당 체크박스까지 다시 읽어 확인한 뒤 두 링크를 보고합니다. 한쪽만 성공하면 남은 항목을 알려주고 재개 시 복구합니다.
 
@@ -112,7 +114,7 @@ Claude: dlukastack:basic-frontend subagent로 로그인 오류 상태를 수정�
 조사: $omni-one-taker로 로그인 오류의 원인과 근거를 찾아줘
 실행: $omni-one-taker로 기존 명령을 실행해 이번 주 CSV를 만들고 확인해줘
 복합 작업: $omni-one-taker로 가져오기 API와 UI를 함께 수정해줘
-선택 추적: $omni-one-taker로 작업하고 TheGame Notion Task에도 진행 상황을 남겨줘
+선택 추적: $omni-one-taker로 환불 CSV를 수정하고, 내 Notion Task Board <보드 링크>에 목표·작업 체크리스트·검증 결과를 남겨줘
 ```
 
 역할 원본은 `agents/`의 Markdown 파일에서 수정합니다. Claude는 플러그인의 agents를 로드합니다. Codex는 설치 스크립트가 같은 원본으로 `${CODEX_HOME:-$HOME/.codex}/agents/`에 역할별 TOML을 생성합니다. 생성물은 직접 수정하지 않습니다. `install/reload/remove`는 관리 파일만 처리하며 동명의 사용자 파일과 수정본을 보존합니다. Codex 마켓플레이스 설치만으로 native 역할 배포가 완료되지는 않으므로 위 설치 스크립트를 사용합니다. 갱신 후 새 세션에서 실제 역할 등록을 확인합니다. `skills/*/agents/openai.yaml`은 스킬 UI 설정입니다.

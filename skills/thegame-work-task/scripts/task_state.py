@@ -45,14 +45,31 @@ def main():
     commands.add_parser("session-start")
     args = parser.parse_args()
     if args.action == "session-start":
-        payload = json.load(sys.stdin)
-        cwd = payload.get("cwd") if isinstance(payload, dict) else None
-        if not isinstance(cwd, str) or not os.path.isabs(cwd):
-            return
-        url = current(state_path(cwd))
+        context = []
+        if os.environ.get("DLUKASTACK_THEGAME_INTAKE") == "1":
+            context.append(
+                "이 세션에서는 사용자가 TheGame 자동 질문 모드를 켰습니다. "
+                "소속이 정해지지 않은 새 구현·수정·조사 요청만 본작업 전에 한 번 "
+                "‘이번 작업을 TheGame 업무로 기록할까요?’라고 묻고 답을 기다리세요. "
+                "동의하면 이 작업의 TheGame 추적을 시작하고, 거절하면 원래 요청을 진행하세요. "
+                "소속이나 추적 대상이 명시된 요청과 기존 업무의 재개·조회·마감에는 질문을 생략하세요."
+            )
+        url = None
+        try:
+            payload = json.load(sys.stdin)
+            cwd = payload.get("cwd") if isinstance(payload, dict) else None
+            if isinstance(cwd, str) and os.path.isabs(cwd):
+                url = current(state_path(cwd))
+        except (OSError, ValueError, subprocess.CalledProcessError):
+            pass
         if url:
-            context = f"TheGame 업무 재개 후보: {url}. 현재 요청이 이 TheGame Task의 후속 작업일 때만 thegame-work-task 스킬을 사용하세요."
-            print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": context}}, ensure_ascii=False))
+            context.append(
+                f"TheGame 업무 재개 후보: {url}. "
+                "사용자가 현재 요청에서 이 Task의 재개나 마감을 요청한 경우에만 thegame-work-task 스킬로 확인하세요. "
+                "새 작업은 현재 요청에 확인된 소속과 추적 범위를 따르세요."
+            )
+        if context:
+            print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n".join(context)}}, ensure_ascii=False))
         return
     path = state_path(None)
     if args.action == "show":
@@ -79,5 +96,4 @@ if __name__ == "__main__":
     try:
         main()
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
-        if sys.argv[1:] != ["session-start"]:
-            sys.exit(str(exc))
+        sys.exit(str(exc))
