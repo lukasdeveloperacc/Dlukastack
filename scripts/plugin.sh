@@ -39,6 +39,7 @@ SUPABASE_ID="supabase@$ELI5_MARKETPLACE"
 GMAIL_ID="gmail@openai-curated-remote"
 CODEX_DEPS=(
   "ponytail@ponytail DietrichGebert/ponytail"
+  "rea@rea morluto/rea"
   "$ELI5_ID $ELI5_SRC"
   "$SLACK_ID $SLACK_SRC"
   "$SUPABASE_ID $ELI5_SRC"

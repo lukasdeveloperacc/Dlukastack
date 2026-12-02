@@ -15,6 +15,8 @@ MARKETPLACE_NAME="$(jq -r '.name' "$ROOT_DIR/.claude-plugin/marketplace.json")"
 PLUGIN_ID="${PLUGIN_NAME}@${MARKETPLACE_NAME}"
 DEP_ID="ponytail@ponytail"
 DEP_SRC="DietrichGebert/ponytail"
+REA_ID="rea@rea"
+REA_SRC="morluto/rea"
 ELI5_ID="eli5@claude-community"
 ELI5_SRC="anthropics/claude-plugins-community"
 SLACK_ID="slack@slack"
@@ -30,7 +32,7 @@ OBSIDIAN_SRC="kepano/obsidian-skills"
 OBSIDIAN_CODEX_ADD="npx -y skills@latest add https://github.com/$OBSIDIAN_SRC --global --agent codex --skill obsidian-markdown obsidian-bases json-canvas obsidian-cli --copy --yes"
 OBSIDIAN_CODEX_REMOVE="npx -y skills@latest remove --global --agent codex --skill obsidian-markdown obsidian-bases json-canvas obsidian-cli --yes"
 OMX_SETUP="omx setup --scope user --plugin --merge-agents"
-TRUST_HOOKS="trust-hooks $PLUGIN_ID oh-my-codex@oh-my-codex-local $DEP_ID $ELI5_ID $SLACK_ID $SUPABASE_ID"
+TRUST_HOOKS="trust-hooks $PLUGIN_ID oh-my-codex@oh-my-codex-local $DEP_ID $REA_ID $ELI5_ID $SLACK_ID $SUPABASE_ID"
 MCP_NAMES=($(jq -r '.mcpServers | keys[]' "$ROOT_DIR/mcp/servers.json"))
 IMPECCABLE_CODEX="npx -y impeccable@latest install --providers=codex --scope=user --yes --no-hooks"
 
@@ -165,6 +167,8 @@ expect_calls \
   "codex plugin add $PLUGIN_ID --json" \
   "codex plugin marketplace add $DEP_SRC --json" \
   "codex plugin add $DEP_ID --json" \
+  "codex plugin marketplace add $REA_SRC --json" \
+  "codex plugin add $REA_ID --json" \
   "codex plugin marketplace add $ELI5_SRC --json" \
   "codex plugin add $ELI5_ID --json" \
   "codex plugin marketplace add $SLACK_SRC --json" \
@@ -186,6 +190,7 @@ run codex remove >/dev/null
 expect_calls \
   "codex plugin remove $PLUGIN_ID --json" \
   "codex plugin remove $DEP_ID --json" \
+  "codex plugin remove $REA_ID --json" \
   "codex plugin remove $ELI5_ID --json" \
   "codex plugin remove $SLACK_ID --json" \
   "codex plugin remove $SUPABASE_ID --json" \
@@ -214,6 +219,10 @@ expect_calls \
   "codex plugin marketplace upgrade ponytail --json" \
   "codex plugin remove $DEP_ID --json" \
   "codex plugin add $DEP_ID --json" \
+  "codex plugin marketplace add $REA_SRC --json" \
+  "codex plugin marketplace upgrade rea --json" \
+  "codex plugin remove $REA_ID --json" \
+  "codex plugin add $REA_ID --json" \
   "codex plugin marketplace add $ELI5_SRC --json" \
   "codex plugin marketplace upgrade claude-community --json" \
   "codex plugin remove $ELI5_ID --json" \
@@ -259,6 +268,7 @@ expect_calls \
   "${DESKTOP_CALLS[@]}" \
   "npm install -g @colbymchenry/codegraph@latest" \
   "claude plugin marketplace add $DEP_SRC" \
+  "claude plugin marketplace add $REA_SRC" \
   "claude plugin marketplace add $ELI5_SRC" \
   "claude plugin marketplace add $SLACK_SRC" \
   "claude plugin marketplace add $ELI5_SRC" \
@@ -281,6 +291,7 @@ run claude remove >/dev/null
 expect_calls \
   "claude plugin uninstall $PLUGIN_ID --keep-data --json" \
   "claude plugin uninstall $DEP_ID --keep-data --json" \
+  "claude plugin uninstall $REA_ID --keep-data --json" \
   "claude plugin uninstall $ELI5_ID --keep-data --json" \
   "claude plugin uninstall $SLACK_ID --keep-data --json" \
   "claude plugin uninstall $SUPABASE_ID --keep-data --json" \
@@ -381,6 +392,7 @@ expect_calls \
   "claude update" \
   "npm install -g oh-my-claude-sisyphus@latest" \
   "claude plugin marketplace add $DEP_SRC" \
+  "claude plugin marketplace add $REA_SRC" \
   "claude plugin marketplace add $ELI5_SRC" \
   "claude plugin marketplace add $SLACK_SRC" \
   "claude plugin marketplace add $ELI5_SRC" \
@@ -392,6 +404,8 @@ expect_calls \
   "claude plugin install $PLUGIN_ID" \
   "claude plugin marketplace update ponytail" \
   "claude plugin update $DEP_ID --scope user --yes" \
+  "claude plugin marketplace update rea" \
+  "claude plugin update $REA_ID --scope user --yes" \
   "claude plugin marketplace update claude-community" \
   "claude plugin update $ELI5_ID --scope user --yes" \
   "claude plugin marketplace update slack" \
@@ -407,7 +421,7 @@ expect_calls \
   "omc setup --quiet" \
   "claude plugin details $PLUGIN_ID"
 
-for id in "$DEP_ID" "$ELI5_ID" "$SLACK_ID" "$SUPABASE_ID" "$CLAUDE_DEP_ID" "$OMC_ID" "$OBSIDIAN_ID"; do
+for id in "$DEP_ID" "$REA_ID" "$ELI5_ID" "$SLACK_ID" "$SUPABASE_ID" "$CLAUDE_DEP_ID" "$OMC_ID" "$OBSIDIAN_ID"; do
   jq -e --arg n "${id%@*}" --arg m "${id#*@}" \
     '.dependencies[] | select(.name == $n and .marketplace == $m)' \
     "$ROOT_DIR/.claude-plugin/plugin.json" >/dev/null

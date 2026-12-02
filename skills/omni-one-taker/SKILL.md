@@ -15,6 +15,8 @@ For a GlitchTip error reported in Slack, use the [Slack incident playbook](playb
 
 For a direct request to fix broken behavior, use the [bug fix playbook](playbooks/bug-fix.md). When a domain workflow handles intake, enter the same playbook at its authorized fix step and carry its evidence forward. Diagnosis-only requests end with the findings.
 
+When a file, installed app, or website is a reference for development, use the [reference analysis playbook](playbooks/reference-analysis.md) to trace the behavior the user wants to carry over. If the request includes implementation, take those findings into the feature playbook.
+
 For a request to implement new behavior, change a product rule or redesign a screen, use the [feature playbook](playbooks/feature.md), including when main implements it directly. Restoring an agreed rule uses the bug fix playbook; changing the rule uses the feature playbook. Apply each to its part of a mixed request. A plan-only request stops at the proposed behavior and checks.
 
 Identify what the user wants back, what actions they authorized and what observation would show success. Pick the next action from the evidence so far:

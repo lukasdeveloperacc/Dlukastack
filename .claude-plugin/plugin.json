@@ -5,6 +5,7 @@
   "skills": "./skills/",
   "dependencies": [
     { "name": "ponytail", "marketplace": "ponytail" },
+    { "name": "rea", "marketplace": "rea" },
     { "name": "eli5", "marketplace": "claude-community" },
     { "name": "slack", "marketplace": "slack" },
     { "name": "supabase", "marketplace": "claude-community" },
