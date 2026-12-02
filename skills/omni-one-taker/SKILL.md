@@ -1,6 +1,6 @@
 ---
 name: omni-one-taker
-description: Coordinate a scoped investigation, operation, change or review in the current session when the user asks omni-one-taker to own the outcome or wants work split among its native specialists. Excludes requests about the skill itself.
+description: Turn a request to fix a bug or implement a feature into an observable goal and carry it through verification, even when the request is brief. Also coordinate scoped investigations, operations, changes or reviews when asked to own the outcome or split the work among specialists. Excludes requests about the skill itself.
 ---
 
 # Omni One-Taker
@@ -10,6 +10,8 @@ The user's current session owns the request, decisions, integration and completi
 As soon as Office returns the new run ID, post a clickable link in the current chat before starting or delegating the work. Use the task title in the link so the user knows what it opens, for example “[Office에서 로그인 오류 조사 진행 상황 보기](<run URL>)”. On resume, share the verified link to the existing run.
 
 ## Choose the next result
+
+For a fix or implementation request, use the conversation, issue and relevant code to fill in what the user left implicit. Before editing or delegating, tell the user in one or two sentences what should happen for which input or action, and how you will observe it. For example, with a report that refreshing clears the list filter, “필터를 선택하고 새로고침한 뒤 선택값과 표시된 목록이 모두 유지되는지 수정 전후에 비교하겠습니다.” Carry that same criterion into the task memo, any handoff and the final check. Proceed when the evidence identifies the target and expected behavior. If the target is missing or plausible interpretations would produce different outcomes, ask only for the missing detail. Keep the user's constraints and requested scope.
 
 For a GlitchTip error reported in Slack, use the [Slack incident playbook](playbooks/incident-triage.md) to investigate or fix it within the requested scope. If a Slack alert's source is unclear, start with [slack-issue-alert](../slack-issue-alert/SKILL.md) and enter the playbook when the thread or matching evidence identifies GlitchTip. A direct GlitchTip issue without Slack context goes straight to [glitchtip-issue](../glitchtip-issue/SKILL.md).
 
