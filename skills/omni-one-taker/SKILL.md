@@ -52,6 +52,6 @@ Return required findings to the current file owner. Rerun affected checks and ha
 
 Once main verifies the requested outcome and all required checks and reviews, use the [completed-work playbook](playbooks/completed-work.md) once for the whole request before the final reply. This applies to findings and other verified deliverables as well as code changes. A turn ending, a subagent finishing, or a review still awaiting fixes leaves the handoff pending.
 
-Report the result, evidence, unresolved items, relevant changes and the reporting link alongside the explanation. Distinguish product completion from reporting synchronization. Close only this run's settled agents.
+In the final chat reply, put a clickable Markdown link to each generated Unpack file immediately after the result. Include its copyable absolute path as shown in the completed-work playbook. Label PR and Office links separately. Report evidence, relevant changes and unresolved items. Distinguish product completion from reporting synchronization. Close only this run's settled agents.
 
 Write to Notion only when the user requests Task tracking. For that workflow read [notion-tracking.md](references/notion-tracking.md). Commits, pushes, deployments and shared configuration changes require authority for those actions.
