@@ -25,7 +25,7 @@ Identify what the user wants back, what actions they authorized and what observa
 
 - **Investigate or advise.** Use relevant sources or an applicable domain skill. Return the conclusion, supporting evidence and any unresolved uncertainty. A request to explain an error ends with the diagnosis. A request for a plan ends with the plan.
 - **Run an existing operation.** Identify the target and intended output, run the authorized operation and inspect its result. Check the actual external state before repeating an action with uncertain effects.
-- **Make a change.** Check its affected callers and behavior. Main can handle a bounded change directly when it can verify the outcome. Share contracts and file ownership before assigning independent pieces. Verify the integrated result.
+- **Make a change.** Check its affected callers and behavior. When event order affects the outcome, use [statechart](../statechart/SKILL.md) to expose the relevant transitions for human review, including for a refactor that must preserve them. Main can handle a bounded change directly when it can verify the outcome. Share contracts and file ownership before assigning independent pieces. Verify the integrated result.
 - **Review.** For a review request, return evidenced findings against the requested scope. Changes to authorization boundaries, data migrations, and contracts shared across callers require independent review, regardless of patch size. Also use independent review when the user or project requires it, or when impact or uncertainty calls for independent judgment. For other low-risk, localized fixes, main can finish with a decisive regression check.
 
 A task may end after any of these outcomes. When a check fails or reveals a wider dependency, revisit the affected work and its review needs within the authorized scope. Keep a plan proportional to unresolved choices; call the planner when resolving them needs its own assignment.
@@ -48,6 +48,8 @@ Check actual native role availability. `agents/openai.yaml` is skill UI metadata
 ## Check evidence and finish
 
 After implementing a code change, use the [pre-review playbook](playbooks/pre-review.md) before freezing the diff for review, or before final verification when no independent review is needed. If a review fix changes code again, apply it to the new delta.
+
+For a feature or bug fix, reread its task memo after the comment check and run [verification](../verification/SKILL.md) on the resulting revision before sending it for independent review or reporting completion. Record observed results alongside the original criteria. After review fixes, refresh evidence for affected cases before resubmission.
 
 Match the check to the claim: corroborate an investigation, open an artifact, exercise a changed behavior, or inspect a review's evidence. Preserve gaps and failures. Use relevant UI states, fixtures or connected-flow checks where the outcome depends on them.
 

@@ -119,6 +119,11 @@ Claude: dlukastack:basic-frontend subagent로 로그인 오류 상태를 수정�
 
 주석만 검토하려면 Codex에서 `$dlukastack:no-comments 이 PR의 주석을 검토해줘`, Claude Code에서 `/dlukastack:no-comments 이 PR의 주석을 검토해줘`로 직접 호출합니다. Omni로 코드를 구현하면 [리뷰 전 플레이북](skills/omni-one-taker/playbooks/pre-review.md)이 같은 스킬을 실행합니다.
 
+변경을 직접 검토하려면 대상 프로젝트에서 다음처럼 호출합니다. Claude Code에서는 같은 이름 앞에 `/`를 씁니다.
+
+- `$dlukastack:statechart 예약 취소 뒤 확정 응답이 도착하는 경우를 보여줘` — 상태별 기대 결과와 결정할 규칙을 확인합니다. [상태 전이 검토](skills/statechart/SKILL.md)
+- `$dlukastack:verification 이번 변경을 실행하고 내가 직접 재현할 순서와 화면 근거를 보여줘` — 실제 캡처·녹화 또는 명령 출력을 열고, 같은 조작으로 기대값과 비교할 수 있습니다. [직접 검증](skills/verification/SKILL.md)
+
 모델·effort는 사용자/호스트 설정을 따릅니다. 각 도구의 native `/goal`에 최종 완료 조건을 설정할 수 있으며 이미 활성인 목표를 재사용합니다. 스킬 호출만으로 새 Goal을 만들거나, 계획 요청을 구현으로 전환하지 않습니다. Agent Teams 활성화나 중첩 작업자 계층은 필요하지 않습니다.
 
 권한 경계·데이터 이전·여러 호출자가 공유하는 계약을 바꾸면 한 줄 수정이라도 독립 reviewer가 검토합니다. 사용자나 프로젝트가 요구하거나 영향·불확실성 때문에 독립 판단이 필요한 변경도 리뷰합니다. 그 밖에 영향이 한정된 저위험 수정은 메인이 재현 경로와 경계값을 확인하고 마칠 수 있습니다. 필요한 UI·연결 흐름 검증을 추가하되, 필수 결함만 수정하고 취향·인접 정리는 권고로 남깁니다. 수정 후 변경분과 영향받은 검사를 확인합니다. 기존 개별 역할 스킬 5개는 위 native 역할 호출로, `thegame-basic-team`은 `omni-one-taker`의 선택 Notion 추적으로 대체됩니다. 옛 명령은 더 이상 제공하지 않으며 진행 중인 기존 run은 강제 이관하지 않습니다.

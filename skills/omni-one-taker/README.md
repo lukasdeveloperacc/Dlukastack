@@ -52,7 +52,9 @@ $omni-one-taker 결제 실패 버그 고쳐줘              # Codex
 | 파일·사이트의 동작 분석, 설치된 Mac 앱을 웹 개발에 참고 | [개발 참고 자료 분석](playbooks/reference-analysis.md) |
 | 새 기능 구현, 제품 규칙 변경, 화면 디자인 개편 | [기능 구현](playbooks/feature.md)에서 바뀌는 동작과 관련된 과거 결함을 회귀 테스트에 반영 |
 | 코드 구현 후 리뷰할 변경본을 확정할 때 | [리뷰 전 점검](playbooks/pre-review.md)에서 독립 스킬 `no-comments` 호출 |
-| 요청한 작업의 완료 기준과 필수 검증을 충족 | [완료된 작업 설명](playbooks/completed-work.md) · Unpack의 기본 설명 깊이는 **따라가기**입니다. 인터랙티브 HTML을 만들고 최종 채팅에 클릭할 링크와 복사용 절대경로를 함께 표시합니다. 쇼츠 요청 시 MP4와 플레이어를 제공합니다. |
+| 기능 구현·버그 수정의 검증 | [verification](../verification/SKILL.md)으로 구현 전 정한 기준과 리뷰 전 실제 결과를 같은 작업 메모에 기록 |
+| 사건 순서나 시작 상태에 따라 결과가 갈리는 변경 | [statechart](../statechart/SKILL.md)에서 검토한 경로에 실제 캡처·녹화 또는 실행 출력과 재현 순서를 연결합니다. 코드 변경을 Unpack으로 설명할 때 같은 경로와 근거를 보여줍니다. |
+| 요청한 작업의 완료 기준과 필수 검증을 충족 | [완료된 작업 설명](playbooks/completed-work.md)에 따라 간단한 기능·버그 검증은 채팅으로 보고합니다. 설명 자료를 요청하거나 여러 단계·전후 증거를 함께 볼 때는 Unpack으로 HTML을 제공하고, 쇼츠 요청 시 MP4와 플레이어를 제공합니다. |
 
 출처가 불분명한 Slack 알림은 [slack-issue-alert](../slack-issue-alert/README.md)로 시작합니다. Slack 맥락 없는 GlitchTip 이슈는 [glitchtip-issue](../glitchtip-issue/README.md)로 바로 갑니다.
 
