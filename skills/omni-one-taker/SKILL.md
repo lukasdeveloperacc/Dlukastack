@@ -32,6 +32,12 @@ Identify what the user wants back, what actions they authorized and what observa
 
 A task may end after any of these outcomes. When a check fails or reveals a wider dependency, revisit the affected work and its review needs within the authorized scope. Keep a plan proportional to unresolved choices; call the planner when resolving them needs its own assignment.
 
+## Record requirements before implementation
+
+For a feature, bug fix or refactor, read the target repository's documentation rules and relevant requirements or design sections. Before editing code or handing off implementation, update the existing record for this change or create one where the project puts change records. Capture the agreed behavior, scope and exclusions, and applicable design decisions. For each acceptance criterion, record the starting conditions, action, expected result and how to verify it. Mark the required checks and include behavior to preserve where relevant. Link the authoritative requirements and design. Update those sources when the repository calls for it and mark pending behavior using its conventions.
+
+Follow the document location designated by the user or the repository. Otherwise, use a short `docs/changes/<change>.md` if the project has a `docs/` tree and its rules allow writing there. Use the task memo if no permitted document location applies. Keep the record proportional to the change. Put a link to the document in the task memo and any implementation handoff. On resume, reuse the existing record. If the agreed scope changes, record the reason and update affected criteria before continuing implementation.
+
 ## Delegate a bounded result
 
 Use an appropriate domain skill in main or assign a registered specialist when independent work or judgment will help. Give the owner the relevant context, permitted actions, expected result and how to check it. Start independent work together once interfaces and one writer per file are clear. For delegation read [team-contract.md](references/team-contract.md) and [briefs.md](references/briefs.md).
@@ -51,7 +57,7 @@ Check actual native role availability. `agents/openai.yaml` is skill UI metadata
 
 After implementing a code change, use the [pre-review playbook](playbooks/pre-review.md) before freezing the diff for review, or before final verification when no independent review is needed. If a review fix changes code again, apply it to the new delta.
 
-For a feature or bug fix, reread its task memo after the comment check and run [verification](../verification/SKILL.md) on the resulting revision before sending it for independent review or reporting completion. Record observed results alongside the original criteria. After review fixes, refresh evidence for affected cases before resubmission.
+For a feature, bug fix or refactor, reopen the requirements record (or task memo fallback) and relevant linked design sections after the comment check. Use [verification](../verification/SKILL.md) to compare the resulting revision against each recorded acceptance criterion before sending it for independent review or reporting completion. Record the observed result, status (passed, failed or unverified) and evidence per criterion. Put a link to the evidence in the record when it lives elsewhere. After review fixes, refresh evidence for affected cases before resubmission. Before closing, update the record and affected documents to reflect the verified state and link the record in the final reply when it is a file. Keep completion pending if a required criterion failed or remains unverified.
 
 Match the check to the claim: corroborate an investigation, open an artifact, exercise a changed behavior, or inspect a review's evidence. Preserve gaps and failures. Use relevant UI states, fixtures or connected-flow checks where the outcome depends on them.
 
