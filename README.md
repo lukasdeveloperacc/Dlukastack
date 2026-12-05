@@ -98,7 +98,7 @@ Notion MCP 연결이 필요합니다. 같은 Git 워크트리에서 새 세션�
 
 # Omni One-Taker
 
-사용자가 지시하는 현재 Claude Code/Codex 세션이 메인입니다. `$omni-one-taker`은 요청한 결과와 확인 방법을 정한 뒤 직접 조사·실행·수정하거나, 독립적으로 맡길 수 있는 일에 역할을 호출합니다. 각 subagent는 맡은 일을 직접 수행하고 메인으로 반환합니다.
+사용자가 지시하는 현재 Claude Code/Codex 세션이 메인입니다. `$omni-one-taker`는 구현 전에 [담당자와 범위](skills/omni-one-taker/SKILL.md#delegate-a-bounded-result)를 정합니다. 메인은 간단한 수정을 직접 처리하고, 큰 구현은 같은 세션의 subagent에게 맡깁니다. 진행 중 요구사항이 바뀌면 담당자에게 전달하고 메인이 통합 결과를 검증합니다.
 
 | 역할 | Claude Code | Codex |
 | --- | --- | --- |

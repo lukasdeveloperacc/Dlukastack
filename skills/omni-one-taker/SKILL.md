@@ -5,7 +5,7 @@ description: Turn a request to fix a bug or implement a feature into an observab
 
 # Omni One-Taker
 
-The user's current session owns the request, decisions, integration and completion. Main can do the work itself. Use [reporting.md](references/reporting.md) for the run's Office or HTML record. Reuse an active native Goal; create one only on explicit request. If requested Goal support is unavailable, disclose the continuation limit.
+The user's current session owns the request, decisions, integration and completion. Main handles simple edits and delegates substantial implementation to native subagents in that session. Use [reporting.md](references/reporting.md) for the run's Office or HTML record. Reuse an active native Goal; create one only on explicit request. If requested Goal support is unavailable, disclose the continuation limit.
 
 As soon as Office returns the new run ID, post a clickable link in the current chat before starting or delegating the work. Use the task title in the link so the user knows what it opens, for example “[Office에서 로그인 오류 조사 진행 상황 보기](<run URL>)”. On resume, share the verified link to the existing run.
 
@@ -21,13 +21,13 @@ When the user asks to prevent repeated agent mistakes, use the [recurring mistak
 
 When a file, installed app, or website is a reference for development, use the [reference analysis playbook](playbooks/reference-analysis.md) to trace the behavior the user wants to carry over. If the request includes implementation, take those findings into the feature playbook.
 
-For a request to implement new behavior, change a product rule or redesign a screen, use the [feature playbook](playbooks/feature.md), including when main implements it directly. Restoring an agreed rule uses the bug fix playbook; changing the rule uses the feature playbook. Apply each to its part of a mixed request. A plan-only request stops at the proposed behavior and checks.
+For a request to implement new behavior, change a product rule or redesign a screen, use the [feature playbook](playbooks/feature.md). Restoring an agreed rule uses the bug fix playbook; changing the rule uses the feature playbook. Apply each to its part of a mixed request. A plan-only request stops at the proposed behavior and checks.
 
 Identify what the user wants back, what actions they authorized and what observation would show success. Pick the next action from the evidence so far:
 
 - **Investigate or advise.** Use relevant sources or an applicable domain skill. Return the conclusion, supporting evidence and any unresolved uncertainty. A request to explain an error ends with the diagnosis. A request for a plan ends with the plan.
 - **Run an existing operation.** Identify the target and intended output, run the authorized operation and inspect its result. Check the actual external state before repeating an action with uncertain effects.
-- **Make a change.** Check its affected callers and behavior. When event order affects the outcome, use [statechart](../statechart/SKILL.md) to expose the relevant transitions for human review, including for a refactor that must preserve them. Main can handle a bounded change directly when it can verify the outcome. Share contracts and file ownership before assigning independent pieces. Verify the integrated result.
+- **Make a change.** Check its affected callers and behavior. When event order affects the outcome, use [statechart](../statechart/SKILL.md) to expose the relevant transitions for human review, including for a refactor that must preserve them. [Assign implementation](#delegate-a-bounded-result) before editing. Main verifies the integrated result.
 - **Review.** For a review request, return evidenced findings against the requested scope. Changes to authorization boundaries, data migrations, and contracts shared across callers require independent review, regardless of patch size. Also use independent review when the user or project requires it, or when impact or uncertainty calls for independent judgment. For other low-risk, localized fixes, main can finish with a decisive regression check.
 
 A task may end after any of these outcomes. When a check fails or reveals a wider dependency, revisit the affected work and its review needs within the authorized scope. Keep a plan proportional to unresolved choices; call the planner when resolving them needs its own assignment.
@@ -40,7 +40,13 @@ Follow the document location designated by the user or the repository. Otherwise
 
 ## Delegate a bounded result
 
-Use an appropriate domain skill in main or assign a registered specialist when independent work or judgment will help. Give the owner the relevant context, permitted actions, expected result and how to check it. Start independent work together once interfaces and one writer per file are clear. For delegation read [team-contract.md](references/team-contract.md) and [briefs.md](references/briefs.md).
+Before the first implementation edit, record the implementation owner and scope in the existing task memo or requirements record. Use these rules for features, fixes and refactors:
+
+- Main may implement a localized, low-risk edit when the expected behavior is settled and a focused check covers the affected behavior. A change spanning UI and API, changing a shared contract, permissions or stored data behavior, or requiring substantial implementation in one area goes to a native implementation subagent. Spawn a suitable specialist even when there is only one implementation area. If a simple edit grows into substantial work, hand off the expanded implementation with the current diff and verification evidence.
+- Give each owner the relevant context, permitted files, acceptance criteria and checks. Start independent assignments together once interfaces and one writer per file are clear. Sequence dependent assignments. Main retains requirements decisions, integration and final verification. Read [team-contract.md](references/team-contract.md) and [briefs.md](references/briefs.md) for assignment details.
+- If a role is missing or a spawn fails, check the blocker and try an available suitable native role. Reuse a suitable owner or wait when slots are occupied. If native delegation is unavailable, record the specific limitation before continuing directly within the authorized scope and report it at completion. Honor an explicit instruction for Main to implement directly.
+
+When a requirement changes during implementation, update the existing record and [send the change to the affected owners](references/team-contract.md#changes-during-implementation) before accepting their work. Use appropriate domain skills for investigation and verification and delegate independent judgment where needed.
 
 | Work | Claude Code agent | Codex agent |
 | --- | --- | --- |

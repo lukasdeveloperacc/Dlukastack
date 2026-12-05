@@ -1,6 +1,6 @@
 # Main and native subagent contract
 
-The user's current session is main and the sole coordinator. It owns the outcome, scope, file ownership, dependencies, integration, reporting and final completion. It may carry out the work directly. Native planner/frontend/backend/docs/reviewer agents are direct children doing scoped work. They do not spawn agents, message peers or users, invoke omni-one-taker recursively, or write Office/HTML/Notion.
+The user's current session is main and the sole coordinator. It owns the outcome, scope, file ownership, dependencies, integration, reporting and final completion. Apply the [implementation assignment rules](../SKILL.md#delegate-a-bounded-result). Native planner/frontend/backend/docs/reviewer agents are direct children doing scoped work. They do not spawn agents, message peers or users, invoke omni-one-taker recursively, or write Office/HTML/Notion.
 
 ## Inputs and results
 
@@ -9,6 +9,12 @@ Give each assignment its purpose, absolute workdir, goal/acceptance criteria, al
 Each result returns status, changed files, actual check commands/results, required/advisory findings, unchecked items and next dependencies. Separate observed facts from inference. Save large logs in the task's existing evidence location; return the useful summary and path. Never claim a check from intent or a partial assertion.
 
 Agents are not alone in the worktree. One current writer owns each file; main records handovers and prerequisite order. Preserve unrelated edits and staging. Report an ownership conflict or scope expansion here before changing that work. Continue independent tasks while a dependent task waits. Carry out only the assigned investigation, operation, edit or review. For edits, include necessary callers and verification.
+
+## Changes during implementation
+
+When the user adds or changes a requirement, main updates the existing requirements record and affected acceptance criteria. Send each affected owner the change, revised scope and checks, and the record link through the host's native agent messaging or follow-up tool. Ask a running owner to pause conflicting edits and confirm the updated brief before resuming that part. Give a settled owner a follow-up in the same agent context when available. If ownership must move, confirm the previous writer has stopped and hand off its partial diff and evidence before assigning a new writer. Independent work can continue. Update the affected work in the [existing progress record](reporting.md).
+
+Collect results against the updated criteria and rerun affected checks before accepting the handoff. If review is already underway, preserve its frozen revision and submit the updated revision and criteria for review when ready.
 
 ## Host and capacity
 
