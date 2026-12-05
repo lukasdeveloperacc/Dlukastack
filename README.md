@@ -53,6 +53,7 @@ ln -sfn .. "plugins/${PLUGIN_NAME}"
   - Claude `MCP_TOOL_TIMEOUT` 설정을 다시 적용하고, 대상 경로가 확인되는 과거 Agent Teams 관리 값만 사용자 변경을 보존하며 복구
   - 업데이트 후 codex, claude 세션 모두 재실행 필요
   - Codex: `codex update`, OMX npm 최신 안정 버전 설치, Ponytail·ELI5 마켓플레이스 갱신 및 재설치, Impeccable 최신 CLI로 스킬 강제 갱신, Obsidian 스킬을 원본에서 다시 설치해 갱신
+  - Codex 의존 마켓플레이스 갱신이 실패하면 해당 플러그인의 기존 설치본을 보존하고 나머지 갱신을 계속합니다. 이후 단계가 성공하면 훅 승인까지 마친 뒤 마켓플레이스 갱신의 실패 코드로 종료합니다.
   - Claude: `claude update`, OMC npm 최신 안정 버전 설치, Ponytail·ELI5·Impeccable·OMC·Obsidian 마켓플레이스 및 플러그인 업데이트
   - 마지막에 OMC/OMX setup을 다시 실행. 명령이 실패하면 종료하고 다음 단계는 실행하지 않음
 

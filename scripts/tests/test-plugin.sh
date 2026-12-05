@@ -100,6 +100,10 @@ if [[ "$name" == codex && "\$*" == "plugin marketplace add \${CODEX_MARKETPLACE_
   echo "Error: marketplace 'ponytail' is already added from a different source; remove it before adding this source" >&2
   exit 1
 fi
+if [[ "$name" == codex && "\$*" == "plugin marketplace upgrade rea --json" && "\${REA_UPGRADE_FAIL:-0}" == 1 ]]; then
+  echo 'Failed to upgrade marketplace rea: git clone timed out' >&2
+  exit 28
+fi
 [[ "\$*" == "plugin marketplace remove ponytail" ]] && touch "$SANDBOX/conflict-cleared"
 [[ "\$*" == *"plugin list"* ]] && echo "$PLUGIN_NAME"
 [[ "\$1 \$2" == "plugin add" ]] && echo "{\"installedPath\":\"$INSTALLED/\${3%@*}\"}"
@@ -246,6 +250,19 @@ expect_calls \
 [[ ! -e "$CACHE_DIR" ]]
 [[ "$(cat "$FAKE_HOME/.codex/AGENTS.md")" == 'Keep my user guidance' ]]
 [[ -f "$FAKE_HOME/.codex/agents/comment_lokas.toml" ]]
+
+: > "$CALL_LOG"
+reload_status=0
+REA_UPGRADE_FAIL=1 run codex reload >"$SANDBOX/reload.out" 2>&1 || reload_status=$?
+[[ "$reload_status" == 28 ]]
+grep -qFx 'Failed to upgrade marketplace rea: git clone timed out' "$SANDBOX/reload.out"
+if grep -Eq '^codex plugin (add|remove) rea@rea ' "$CALL_LOG"; then
+  echo 'REA should keep its installed bundle when the marketplace upgrade fails' >&2
+  exit 1
+fi
+grep -qFx "codex plugin add $SLACK_ID --json" "$CALL_LOG"
+grep -qFx "$OMX_SETUP" "$CALL_LOG"
+grep -qFx "$TRUST_HOOKS" "$CALL_LOG"
 
 # An orphaned marketplace root is removed and re-added instead of failing the install.
 : > "$CALL_LOG"

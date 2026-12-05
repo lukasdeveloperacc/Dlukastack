@@ -119,7 +119,10 @@ install_codex_deps() {
     read -r id src <<<"$dep"
     add_codex_marketplace "${id#*@}" "$src"
     if [ "$refresh" = "--refresh" ]; then
-      codex plugin marketplace upgrade "${id#*@}" --json
+      codex plugin marketplace upgrade "${id#*@}" --json || {
+        codex_marketplace_status=$?
+        continue
+      }
       codex plugin remove "$id" --json
     fi
     codex plugin add "$id" --json
@@ -305,10 +308,12 @@ case "$TOOL" in
         rm -rf "${CODEX_HOME:-$HOME/.codex}/plugins/cache/${MARKETPLACE_NAME}/${PLUGIN_NAME}"
         add_codex_marketplace "$MARKETPLACE_NAME" "$ROOT_DIR"
         codex plugin add "$PLUGIN_ID" --json
+        codex_marketplace_status=0
         install_codex_deps --refresh
         setup_codex_harness
         uv run --script "$ROOT_DIR/scripts/codex-agents.py" install
         trust_codex_hooks
+        exit "$codex_marketplace_status"
         ;;
       *) usage ;;
     esac
