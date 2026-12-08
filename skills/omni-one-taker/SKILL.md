@@ -42,7 +42,9 @@ Follow the document location designated by the user or the repository. Otherwise
 
 ## Delegate a bounded result
 
-Before the first implementation edit, record the implementation owner and scope in the existing task memo or requirements record. Use these rules for features, fixes and refactors:
+Before the first implementation edit, use [Karpathy Guidelines](../karpathy-guidelines/SKILL.md) to trace the requested behavior to the code, callers and checks it requires. Record that scope and its owner in the existing task memo or requirements record. Within that scope, use Ponytail at the active level to choose the smallest complete implementation, reusing existing code where it fits. Apply both decisions when coding directly. When delegating code, pass the scope, the resolved Karpathy skill path and the installed Ponytail skill path or active instructions to each implementation owner.
+
+Use these rules for features, fixes and refactors:
 
 - Main may implement a localized, low-risk edit when the expected behavior is settled and a focused check covers the affected behavior. A change spanning UI and API, changing a shared contract, permissions or stored data behavior, or requiring substantial implementation in one area goes to a native implementation subagent. Spawn a suitable specialist even when there is only one implementation area. If a simple edit grows into substantial work, hand off the expanded implementation with the current diff and verification evidence.
 - Give each owner the relevant context, permitted files, acceptance criteria and checks. Start independent assignments together once interfaces and one writer per file are clear. Sequence dependent assignments. Main retains requirements decisions, integration and final verification. Read [team-contract.md](references/team-contract.md) and [briefs.md](references/briefs.md) for assignment details.

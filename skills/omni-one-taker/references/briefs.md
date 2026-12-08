@@ -13,7 +13,10 @@ Verify with: <source evidence, artifact inspection or behavioral check>.
 You are not alone; preserve others' edits and report conflicts to main.
 Do this work directly. Do not spawn agents, message peers/users, run omni-one-taker
 or write Office/HTML/Notion. Report only to this session.
-Use applicable installed Karpathy/Ponytail guidance and preserve the active level.
+For code changes, read Karpathy Guidelines at <resolved skill path> before editing.
+Trace the requested behavior to the necessary changes and checks within your ownership.
+Apply Ponytail <installed skill path or active instructions and level> to choose
+the least new code that satisfies all those checks.
 A diagnosis or plan is a deliverable in its own right; keep edits within the assigned scope.
 Return status, changed files, actual checks/results, unresolved/unchecked items
 and any necessary evidence path. Notify main of start/done/failure/wait transitions.
