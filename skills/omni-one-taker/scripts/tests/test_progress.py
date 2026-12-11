@@ -197,6 +197,11 @@ class ProgressTests(unittest.TestCase):
         result = self.update({"tasks": [{"id": "AUTH", "blocker": ""}]})
         self.assertEqual(result.returncode, 0, result.stderr)
 
+        premature_finish = self.update({"stage": "완료", "tasks": [{"id": "AUTH", "status": "완료"}]})
+        self.assertEqual(premature_finish.returncode, 2)
+        self.assertIn("AUTH-EXPLANATION", premature_finish.stderr)
+        self.assertEqual(self.data()["stage"], "진행중")
+
         result = self.cli("update", str(self.page), "--input", "-", stdin=finish)
         self.assertEqual(result.returncode, 0, result.stderr)
         data = self.data()
@@ -205,6 +210,7 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual((task["id"], task["status"], task["owner"]), ("AUTH", "완료", "leader"))
         self.assertEqual(task["evidence"], "실패 로그와 인증 코드의 토큰 만료 분기가 일치")
         self.assertEqual((task["blocker"], task["next"]), ("", ""))
+        self.assertTrue(task["todos"][0]["done"])
 
     def test_required_verification_example_upgrades_an_older_page(self):
         example = (SCRIPT.parents[1] / "references" / "progress-example.md").read_text()

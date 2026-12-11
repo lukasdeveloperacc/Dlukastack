@@ -58,7 +58,7 @@ $omni-one-taker 결제 실패 버그 고쳐줘              # Codex
 | 코드 구현 후 리뷰할 변경본을 확정할 때 | [리뷰 전 점검](playbooks/pre-review.md)에서 독립 스킬 `no-comments` 호출 |
 | 기능 구현·버그 수정의 검증 | [verification](../verification/SKILL.md)으로 필수 사례의 기대값을 구현 전에 정합니다. HTML 진행판에서는 [필수 검증 TODO](references/progress-example.md#required-verification)에 통과 결과·관찰값·근거가 있어야 완료할 수 있습니다. |
 | 사건 순서나 시작 상태에 따라 결과가 갈리는 변경 | [statechart](../statechart/SKILL.md)에서 검토한 경로에 실제 캡처·녹화 또는 실행 출력과 재현 순서를 연결합니다. 코드 변경을 Unpack으로 설명할 때 같은 경로와 근거를 보여줍니다. |
-| 요청한 작업의 완료 기준과 필수 검증을 충족 | 화면 외형·사용자 동선·상태 전이가 생기거나 바뀌면 [완료 보고](playbooks/completed-work.md)에서 Unpack으로 해당 화면과 흐름을 보여줍니다. 기본 형식은 HTML이며 PR 생성이나 쇼츠 요청에는 MP4와 플레이어를 제공합니다. 다른 간단한 기능·버그 검증은 채팅으로 요약할 수 있습니다. |
+| 요청한 작업의 완료 기준과 필수 검증을 충족 | [완료 보고](playbooks/completed-work.md)에서 Unpack으로 변경 전후나 최종 결과와 근거를 보여줍니다. 결과 요약 아래에 검증한 파일의 절대경로를 제공합니다. 기본 형식은 인터랙티브 HTML이며 PR 생성이나 쇼츠 요청에는 MP4와 HTML 플레이어를 제공합니다. 채팅만 요청하면 채팅으로 요약합니다. |
 
 출처가 불분명한 Slack 알림은 [slack-issue-alert](../slack-issue-alert/README.md)로 시작합니다. Slack 맥락 없는 GlitchTip 이슈는 [glitchtip-issue](../glitchtip-issue/README.md)로 바로 갑니다.
 

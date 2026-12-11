@@ -2,7 +2,7 @@
 
 ## Standalone investigation
 
-This HTML run has one task. Main records what to check and then closes the run with the result and evidence it verified.
+This HTML run has one task. Main records what to check and closes the run after verifying the finding and its separate Unpack explanation. Replace the example file path with the actual absolute path.
 
 ```json
 {
@@ -13,7 +13,8 @@ This HTML run has one task. Main records what to check and then closes the run w
    "owner": "leader",
    "status": "진행중",
    "current": "실패 요청과 인증 로그 대조",
-   "next": "만료 토큰의 오류 코드 확인"
+   "next": "만료 토큰의 오류 코드 확인",
+   "todos": [{"id": "AUTH-EXPLANATION", "text": "완료 설명 파일 생성 및 검증"}]
   }
  ]
 }
@@ -29,17 +30,18 @@ This HTML run has one task. Main records what to check and then closes the run w
    "status": "완료",
    "current": "원인 확인",
    "evidence": "실패 로그와 인증 코드의 토큰 만료 분기가 일치",
-   "next": ""
+   "next": "",
+   "todos": [{"id": "AUTH-EXPLANATION", "done": true, "detail": "/tmp/unpack.a1B2c3/로그인 오류.html에서 요청 단계와 로그 근거 전환 확인"}]
   }
  ]
 }
 ```
 
-Use the same task ID and explicit completion in Office. The initial stage can be `구현 로그인 오류 원인 조사` and the task lane `build`. Put the current action and next action in `note` or supported TODOs. At completion use a factual note such as `실패 로그와 인증 코드의 토큰 만료 분기가 일치`. Publish observed actor settings where available.
+Use the same task ID and explicit completion in Office. The initial stage can be `구현 로그인 오류 원인 조사` and the task lane `build`. Put the current action and next action in `note` or supported TODOs. At completion include the factual result and file evidence in the supported fields. Publish observed actor settings where available.
 
 ## Required verification
 
-In HTML, declare a required case before implementation. The example follows one reservation through a cancellation and a late confirmation response.
+In HTML, declare a required case before implementation. This example focuses on the verification fields for one reservation. Add the explanation TODO from the standalone example when recording the full run.
 
 ```json
 {"tasks":[{"id":"booking","title":"예약 취소 처리","lane":"build","status":"진행중","todos":[{"id":"late-confirm","text":"취소 뒤 확정 응답 수신","verification":{"expected":"화면과 재조회 결과 모두 예약 취소"}}]}]}
