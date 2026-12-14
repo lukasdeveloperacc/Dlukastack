@@ -48,13 +48,14 @@ ln -sfn .. "plugins/${PLUGIN_NAME}"
   - 별도로 사용할 수 있는 OMC/OMX npm 패키지와 사용자 설정·실행 기록은 보존
   - 이미 없는 플러그인은 건너뛰며, 다른 도구에서 사용 중인 GlitchTip 및 Radar 터널은 유지
 - `reload` : CLI·harness·의존 플러그인 업데이트 후 plugin 재설치
+  - `install`과 `reload`는 호스트 CLI를 먼저 확인합니다. 기본 `~/.local/bin`과 Homebrew 실행 경로를 확인하고, macOS에서 Claude CLI가 없으면 Homebrew로 설치하거나 기존 cask를 복구합니다.
   - `install`과 동일하게 Node.js·Obsidian 앱을 먼저 갱신. 이 단계가 실패하면 플러그인 갱신을 진행하지 않음
   - CodeGraph npm CLI를 최신 버전으로 갱신. MCP 활성화 상태는 유지
   - Claude `MCP_TOOL_TIMEOUT` 설정을 다시 적용하고, 대상 경로가 확인되는 과거 Agent Teams 관리 값만 사용자 변경을 보존하며 복구
   - 업데이트 후 codex, claude 세션 모두 재실행 필요
   - Codex: `codex update`, OMX npm 최신 안정 버전 설치, Ponytail·ELI5 마켓플레이스 갱신 및 재설치, Impeccable 최신 CLI로 스킬 강제 갱신, Obsidian 스킬을 원본에서 다시 설치해 갱신
   - Codex 의존 마켓플레이스 갱신이 실패하면 해당 플러그인의 기존 설치본을 보존하고 나머지 갱신을 계속합니다. 이후 단계가 성공하면 훅 승인까지 마친 뒤 마켓플레이스 갱신의 실패 코드로 종료합니다.
-  - Claude: `claude update`, OMC npm 최신 안정 버전 설치, Ponytail·ELI5·Impeccable·OMC·Obsidian 마켓플레이스 및 플러그인 업데이트
+  - Claude: Homebrew 설치본은 같은 cask를 업그레이드하고, 그 외 설치본은 `claude update`를 실행합니다. OMC npm 최신 안정 버전과 Ponytail·ELI5·Impeccable·OMC·Obsidian 마켓플레이스 및 플러그인을 갱신합니다.
   - 마지막에 OMC/OMX setup을 다시 실행. 명령이 실패하면 종료하고 다음 단계는 실행하지 않음
 
 # Decision Skills

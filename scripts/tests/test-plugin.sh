@@ -43,6 +43,7 @@ FAKE_HOME="$SANDBOX/home"
 INSTALLED="$SANDBOX/installed"
 CALL_LOG="$SANDBOX/calls.log"
 mkdir -p "$STUB_BIN" "$FAKE_HOME"
+mkdir -p "$SANDBOX/homebrew/bin"
 DESKTOP_CALLS=(
   "brew update"
   "brew list --formula node"
@@ -56,6 +57,13 @@ cat > "$STUB_BIN/brew" <<STUB
 echo "brew \$*" >> "$CALL_LOG"
 [[ "\$*" == "\${BREW_FAIL:-}" ]] && exit 20
 [[ "\$*" == "--prefix node" ]] && echo "$SANDBOX"
+[[ "\$*" == "--prefix" ]] && echo "$SANDBOX/homebrew"
+case "\$*" in
+  'list --cask claude-code'|'list --cask claude-code@latest')
+    [[ "\${CLAUDE_CASK:-}" == "\$3" ]] || exit 1 ;;
+  'install --cask claude-code'|'reinstall --cask claude-code@latest')
+    cp "$SANDBOX/claude-stub" "$SANDBOX/homebrew/bin/claude" ;;
+esac
 exit 0
 STUB
 cat > "$STUB_BIN/uname" <<'STUB'
@@ -409,6 +417,7 @@ run claude reload >/dev/null
 expect_calls \
   "${DESKTOP_CALLS[@]}" \
   "npm install -g @colbymchenry/codegraph@latest" \
+  "brew --prefix" \
   "claude update" \
   "npm install -g oh-my-claude-sisyphus@latest" \
   "claude plugin marketplace add $DEP_SRC" \
@@ -567,5 +576,53 @@ run codex reload >/dev/null
 [[ "$(grep -c '^omx setup --plugin --repair-plugin-cache$' "$CALL_LOG")" == 1 ]]
 grep -q "^$OMX_SETUP$" "$CALL_LOG"
 [[ "$(tail -2 "$CALL_LOG")" == "$(printf '%s\n' "omx setup --plugin --repair-plugin-cache" "$TRUST_HOOKS")" ]]
+
+# A missing host fails before dependency updates unless Claude can be recovered by Homebrew.
+mv "$STUB_BIN/claude" "$SANDBOX/claude-stub"
+: > "$CALL_LOG"
+status=0
+run claude remove >"$SANDBOX/missing-cli.out" 2>&1 || status=$?
+[[ "$status" == 127 ]]
+grep -q 'Required command claude was not found' "$SANDBOX/missing-cli.out"
+expect_calls 'brew --prefix'
+
+: > "$CALL_LOG"
+status=0
+BREW_FAIL='install --cask claude-code' run claude reload >"$SANDBOX/missing-cli.out" 2>&1 || status=$?
+[[ "$status" == 20 ]]
+expect_calls 'brew --prefix' 'brew list --cask claude-code@latest' 'brew list --cask claude-code' 'brew install --cask claude-code'
+
+: > "$CALL_LOG"
+run claude reload >/dev/null
+grep -qx 'brew install --cask claude-code' "$CALL_LOG"
+grep -qx "claude plugin install $PLUGIN_ID" "$CALL_LOG"
+! grep -qx 'claude update' "$CALL_LOG"
+
+: > "$CALL_LOG"
+CLAUDE_CASK=claude-code run claude reload >/dev/null
+grep -qx 'brew upgrade --cask claude-code' "$CALL_LOG"
+! grep -qx 'claude update' "$CALL_LOG"
+
+rm "$SANDBOX/homebrew/bin/claude"
+: > "$CALL_LOG"
+CLAUDE_CASK=claude-code@latest run claude reload >/dev/null
+grep -qx 'brew reinstall --cask claude-code@latest' "$CALL_LOG"
+grep -qx "claude plugin install $PLUGIN_ID" "$CALL_LOG"
+
+rm "$SANDBOX/homebrew/bin/claude"
+mkdir -p "$FAKE_HOME/.local/bin"
+cp "$SANDBOX/claude-stub" "$FAKE_HOME/.local/bin/claude"
+: > "$CALL_LOG"
+run claude reload >/dev/null
+grep -qx 'claude update' "$CALL_LOG"
+! grep -Eq '^brew (install|reinstall|upgrade) --cask claude-code' "$CALL_LOG"
+
+rm "$STUB_BIN/codex"
+: > "$CALL_LOG"
+status=0
+run codex reload >"$SANDBOX/missing-cli.out" 2>&1 || status=$?
+[[ "$status" == 127 ]]
+grep -q 'Required command codex was not found' "$SANDBOX/missing-cli.out"
+expect_calls 'brew --prefix'
 
 echo "ok"

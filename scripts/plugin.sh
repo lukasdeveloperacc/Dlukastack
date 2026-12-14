@@ -12,12 +12,80 @@ ACTION="${2:-}"
 case "$TOOL" in codex|claude) ;; *) usage ;; esac
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 case "$ACTION" in
+  install|remove|reload) ;;
+  *) usage ;;
+esac
+
+require_command() {
+  if ! command -v "$1" >/dev/null 2>&1; then
+    printf 'Required command %s was not found. %s\n' "$1" "$2" >&2
+    return 127
+  fi
+}
+
+ensure_host_cli() {
+  local brew_prefix cask
+  if command -v "$TOOL" >/dev/null 2>&1; then
+    return 0
+  fi
+  if [ "$(uname -s)" = Darwin ] && command -v brew >/dev/null 2>&1; then
+    brew_prefix="$(brew --prefix)"
+    export PATH="$PATH:$brew_prefix/bin"
+    hash -r
+    if command -v "$TOOL" >/dev/null 2>&1; then
+      return 0
+    fi
+    if [ "$TOOL" = claude ] && [ "$ACTION" != remove ]; then
+      if cask="$(installed_claude_cask)"; then
+        brew reinstall --cask "$cask"
+      else
+        brew install --cask claude-code
+      fi
+      hash -r
+      CLAUDE_CLI_RECOVERED=1
+      require_command claude "Check the Homebrew executable directory at $brew_prefix/bin."
+      return
+    fi
+  fi
+  require_command "$TOOL" "Install the $TOOL CLI or add its executable directory to PATH."
+}
+
+installed_claude_cask() {
+  local cask
+  for cask in claude-code@latest claude-code; do
+    if brew list --cask "$cask" >/dev/null 2>&1; then
+      printf '%s\n' "$cask"
+      return 0
+    fi
+  done
+  return 1
+}
+
+update_claude_cli() {
+  local executable cask
+  [ "$CLAUDE_CLI_RECOVERED" = 0 ] || return 0
+  executable="$(command -v claude)"
+  if command -v brew >/dev/null 2>&1 && [ "$executable" -ef "$(brew --prefix)/bin/claude" ] && cask="$(installed_claude_cask)"; then
+    brew upgrade --cask "$cask" </dev/null
+  else
+    claude update </dev/null
+  fi
+}
+
+CLAUDE_CLI_RECOVERED=0
+export PATH="$PATH:$HOME/.local/bin"
+require_command jq 'Install jq (on macOS: brew install jq).'
+ensure_host_cli
+if [ "$TOOL" = codex ]; then
+  require_command uv 'Install uv or add its executable directory to PATH.'
+fi
+
+case "$ACTION" in
   install|reload)
     . "$ROOT_DIR/scripts/desktop-tools.sh"
     npm install -g @colbymchenry/codegraph@latest
     ;;
   remove) ;;
-  *) usage ;;
 esac
 
 PLUGIN_NAME="$(jq -r '.name' "$ROOT_DIR/.claude-plugin/plugin.json")"
@@ -339,7 +407,7 @@ case "$TOOL" in
         restore_claude_envs
         ;;
       reload)
-        claude update </dev/null
+        update_claude_cli
         npm install -g oh-my-claude-sisyphus@latest
         add_claude_dep_marketplaces
         claude plugin marketplace update "$MARKETPLACE_NAME"
