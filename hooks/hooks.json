@@ -6,17 +6,17 @@
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts/glitchtip-forward.sh\" start",
-            "timeout": 5
+            "timeout": 15
           },
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts/radar-forward.sh\" start",
-            "timeout": 5
+            "timeout": 15
           },
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/skills/thegame-work-task/scripts/task_state.py\" session-start",
-            "timeout": 5
+            "timeout": 15
           }
         ]
       }
@@ -27,7 +27,7 @@
           {
             "type": "command",
             "command": "cat \"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/thegame-task-intake.json\"",
-            "timeout": 5
+            "timeout": 15
           }
         ]
       }
