@@ -1,0 +1,18 @@
+<nav id="controls" aria-label="강의 탐색">
+ <strong>나만의 학습 Agent 만들기</strong>
+ <select id="pages" aria-label="쪽 선택"></select>
+ <button id="prev" title="왼쪽 방향키">← 이전</button>
+ <button id="next" title="오른쪽 방향키">다음 →</button>
+</nav>
+<main id="stage" aria-label="강의 슬라이드"></main>
+<aside id="feedback">
+ <label for="memo"></label>
+ <textarea id="memo" rows="2" placeholder="이 쪽에서 바꾸고 싶은 내용을 적어 주세요."></textarea>
+ <output id="saved"></output>
+ <button id="collect">의견 모아 복사</button>
+</aside>
+<dialog id="manual">
+ <label for="summary">아래 내용을 복사해 채팅에 붙여 넣으세요. (⌘C 또는 Ctrl+C)</label>
+ <textarea id="summary" readonly rows="10"></textarea>
+ <button onclick="this.closest('dialog').close()">닫기</button>
+</dialog>
