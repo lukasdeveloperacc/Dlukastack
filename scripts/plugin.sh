@@ -125,6 +125,7 @@ setup_claude_harness() {
     npm install -g oh-my-claude-sisyphus@latest
   fi
   omc setup --quiet </dev/null
+  node "$ROOT_DIR/scripts/omc-hook-compat.mjs"
 }
 
 setup_codex_harness() {

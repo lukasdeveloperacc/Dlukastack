@@ -74,8 +74,11 @@ cat > "$STUB_BIN/pgrep" <<'STUB'
 #!/usr/bin/env bash
 exit 1
 STUB
-cat > "$STUB_BIN/node" <<'STUB'
+cat > "$STUB_BIN/node" <<STUB
 #!/usr/bin/env bash
+if [[ "\$1" == */omc-hook-compat.mjs ]]; then
+  echo "repair-omc-hook" >> "$CALL_LOG"
+fi
 exit 0
 STUB
 chmod +x "$STUB_BIN/brew" "$STUB_BIN/uname" "$STUB_BIN/pgrep" "$STUB_BIN/node"
@@ -309,6 +312,7 @@ expect_calls \
   "claude plugin update $ELI5_ID --scope user --yes" \
   "npm install -g oh-my-claude-sisyphus@latest" \
   "omc setup --quiet" \
+  "repair-omc-hook" \
   "claude plugin details $PLUGIN_ID"
 
 : > "$CALL_LOG"
@@ -448,6 +452,7 @@ expect_calls \
   "claude plugin marketplace update obsidian-skills" \
   "claude plugin update $OBSIDIAN_ID --scope user --yes" \
   "omc setup --quiet" \
+  "repair-omc-hook" \
   "claude plugin details $PLUGIN_ID"
 
 for id in "$DEP_ID" "$REA_ID" "$ELI5_ID" "$SLACK_ID" "$SUPABASE_ID" "$CLAUDE_DEP_ID" "$OMC_ID" "$OBSIDIAN_ID"; do
